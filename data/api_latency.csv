@@ -1,0 +1,9 @@
+timestamp,service,level,message
+2026-12-22T11:00:00Z,api-gateway,INFO,Health check passed (avg latency: 42ms)
+2026-12-22T11:00:12Z,pricing-service,INFO,Serving requests normally (p95: 85ms)
+2026-12-22T11:01:05Z,redis-cache,WARNING,Cache eviction spike detected; memory usage at 98%
+2026-12-22T11:01:09Z,redis-cache,ERROR,Evicted 14500 keys due to maxmemory limit reached; cache hit ratio dropped from 94% to 12%
+2026-12-22T11:01:14Z,pricing-service,WARNING,Cache miss fallback triggered for bulk SKU lookups; querying primary database directly
+2026-12-22T11:01:18Z,pricing-service,ERROR,Upstream query latency spiked to 4800ms (threshold: 500ms) on GET /api/v1/prices
+2026-12-22T11:01:22Z,api-gateway,ERROR,HTTP 504 Gateway Timeout waiting for pricing-service after 5000ms
+2026-12-22T11:01:25Z,api-gateway,ERROR,p99 response time degraded to 5120ms across checkout endpoints
