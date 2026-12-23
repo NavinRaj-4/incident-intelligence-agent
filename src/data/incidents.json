@@ -1,0 +1,174 @@
+[
+  {
+    "id": "inc-9b712364c0",
+    "incident_code": "INC-2026-0004",
+    "title": "payment_api.log",
+    "service": "Auto-Detected",
+    "environment": "Production",
+    "priority": "Medium",
+    "description": "",
+    "log_filename": "payment_api.log",
+    "stored_log_filename": "20261223_083440_f46f41_payment_api.log",
+    "log_line_count": 8,
+    "uploaded_log": "2026-12-23 09:15:01 PaymentService started successfully\r\n2026-12-23 09:15:04 Received payment request for Order #84721\r\n2026-12-23 09:15:06 Connecting to payment database...\r\n2026-12-23 09:15:18 Database response exceeded timeout threshold (12000 ms)\r\n2026-12-23 09:15:19 Unable to fetch customer transaction details\r\n2026-12-23 09:15:20 Rolling back transaction\r\n2026-12-23 09:15:21 Returning HTTP 504 to client\r\n2026-12-23 09:15:22 Request completed",
+    "status": "Investigated",
+    "report_id": "rep-260888440d",
+    "timeline": [
+      {
+        "time": "2026-12-23T08:34:41.009327+00:00",
+        "event": "Incident created for Auto-Detected (Production).",
+        "actor": "USER",
+        "level": "INFO"
+      },
+      {
+        "time": "2026-12-23T08:34:41.009327+00:00",
+        "event": "Log saved to data/uploaded_logs/20261223_083440_f46f41_payment_api.log (8 lines).",
+        "actor": "STORAGE",
+        "level": "INFO"
+      },
+      {
+        "time": "2026-12-23T08:34:42.196853+00:00",
+        "event": "Started local LangGraph agent on src/data/uploaded_logs/20261223_083440_f46f41_payment_api.log.",
+        "actor": "LANGGRAPH_AGENT",
+        "level": "INFO"
+      },
+      {
+        "time": "2026-12-23T08:34:44.374700+00:00",
+        "event": "Saved report src/data/reports/rep-260888440d.json (severity=Low, source=langgraph-local).",
+        "actor": "LANGGRAPH_AGENT",
+        "level": "SUCCESS"
+      }
+    ],
+    "created_at": "2026-12-23T08:34:41.009327+00:00",
+    "updated_at": "2026-12-23T08:34:44.374700+00:00"
+  },
+  {
+    "id": "inc-e6fc748deb",
+    "incident_code": "INC-2026-0003",
+    "title": "payment_failure.json",
+    "service": "Auto-Detected",
+    "environment": "Production",
+    "priority": "Medium",
+    "description": "",
+    "log_filename": "payment_failure.json",
+    "stored_log_filename": "20261223_083102_ab8068_payment_failure.json",
+    "log_line_count": 32,
+    "uploaded_log": "[\r\n  {\r\n    \"timestamp\": \"2026-12-23T09:15:01Z\",\r\n    \"level\": \"INFO\",\r\n    \"service\": \"PaymentAPI\",\r\n    \"message\": \"Payment service started\"\r\n  },\r\n  {\r\n    \"timestamp\": \"2026-12-23T09:15:10Z\",\r\n    \"level\": \"WARN\",\r\n    \"service\": \"PaymentAPI\",\r\n    \"message\": \"Database response time exceeded 5 seconds\"\r\n  },\r\n  {\r\n    \"timestamp\": \"2026-12-23T09:15:15Z\",\r\n    \"level\": \"ERROR\",\r\n    \"service\": \"PaymentAPI\",\r\n    \"message\": \"Database connection timeout\"\r\n  },\r\n  {\r\n    \"timestamp\": \"2026-12-23T09:15:20Z\",\r\n    \"level\": \"ERROR\",\r\n    \"service\": \"PaymentAPI\",\r\n    \"message\": \"Transaction failed\"\r\n  },\r\n  {\r\n    \"timestamp\": \"2026-12-23T09:15:25Z\",\r\n    \"level\": \"CRITICAL\",\r\n    \"service\": \"PaymentAPI\",\r\n    \"message\": \"Payment gateway unavailable\"\r\n  }\r\n]",
+    "status": "Critical",
+    "report_id": "rep-aa74ad0749",
+    "timeline": [
+      {
+        "time": "2026-12-23T08:31:03.520314+00:00",
+        "event": "Incident created for Auto-Detected (Production).",
+        "actor": "USER",
+        "level": "INFO"
+      },
+      {
+        "time": "2026-12-23T08:31:03.520314+00:00",
+        "event": "Log saved to data/uploaded_logs/20261223_083102_ab8068_payment_failure.json (32 lines).",
+        "actor": "STORAGE",
+        "level": "INFO"
+      },
+      {
+        "time": "2026-12-23T08:31:04.715309+00:00",
+        "event": "Started local LangGraph agent on src/data/uploaded_logs/20261223_083102_ab8068_payment_failure.json.",
+        "actor": "LANGGRAPH_AGENT",
+        "level": "INFO"
+      },
+      {
+        "time": "2026-12-23T08:31:16.086655+00:00",
+        "event": "Saved report src/data/reports/rep-aa74ad0749.json (severity=Critical, source=langgraph-local).",
+        "actor": "LANGGRAPH_AGENT",
+        "level": "CRITICAL"
+      }
+    ],
+    "created_at": "2026-12-23T08:31:03.520314+00:00",
+    "updated_at": "2026-12-23T08:31:16.086655+00:00"
+  },
+  {
+    "id": "inc-d33ffff09c",
+    "incident_code": "INC-2026-0002",
+    "title": "kubernetes.log",
+    "service": "Auto-Detected",
+    "environment": "Production",
+    "priority": "Medium",
+    "description": "",
+    "log_filename": "kubernetes.log",
+    "stored_log_filename": "20261223_082859_3bb5c8_kubernetes.log",
+    "log_line_count": 5,
+    "uploaded_log": "2026-12-22T10:00:00Z INFO Starting pod payment-api\r\n2026-12-22T10:00:20Z WARN Liveness probe failed\r\n2026-12-22T10:00:30Z ERROR Container exited unexpectedly\r\n2026-12-22T10:00:35Z INFO Restarting container\r\n2026-12-22T10:00:40Z CRITICAL CrashLoopBackOff",
+    "status": "Critical",
+    "report_id": "rep-9c387aa466",
+    "timeline": [
+      {
+        "time": "2026-12-23T08:28:59.986184+00:00",
+        "event": "Incident created for Auto-Detected (Production).",
+        "actor": "USER",
+        "level": "INFO"
+      },
+      {
+        "time": "2026-12-23T08:28:59.986184+00:00",
+        "event": "Log saved to data/uploaded_logs/20261223_082859_3bb5c8_kubernetes.log (5 lines).",
+        "actor": "STORAGE",
+        "level": "INFO"
+      },
+      {
+        "time": "2026-12-23T08:29:01.167827+00:00",
+        "event": "Started local LangGraph agent on src/data/uploaded_logs/20261223_082859_3bb5c8_kubernetes.log.",
+        "actor": "LANGGRAPH_AGENT",
+        "level": "INFO"
+      },
+      {
+        "time": "2026-12-23T08:29:12.433765+00:00",
+        "event": "Saved report src/data/reports/rep-9c387aa466.json (severity=Critical, source=langgraph-local).",
+        "actor": "LANGGRAPH_AGENT",
+        "level": "CRITICAL"
+      }
+    ],
+    "created_at": "2026-12-23T08:28:59.986184+00:00",
+    "updated_at": "2026-12-23T08:29:12.433765+00:00"
+  },
+  {
+    "id": "inc-4188134759",
+    "incident_code": "INC-2026-0001",
+    "title": "false_alarm.log",
+    "service": "Auto-Detected",
+    "environment": "Production",
+    "priority": "Medium",
+    "description": "",
+    "log_filename": "false_alarm.log",
+    "stored_log_filename": "20261223_082757_93fc87_false_alarm.log",
+    "log_line_count": 5,
+    "uploaded_log": "2026-12-22 09:00:01 INFO Application started\r\n2026-12-22 09:00:05 INFO User login successful\r\n2026-12-22 09:01:00 INFO Request processed\r\n2026-12-22 09:02:00 INFO Database query executed\r\n2026-12-22 09:03:00 INFO Service healthy",
+    "status": "Investigated",
+    "report_id": "rep-f6c6247173",
+    "timeline": [
+      {
+        "time": "2026-12-23T08:27:58.880473+00:00",
+        "event": "Incident created for Auto-Detected (Production).",
+        "actor": "USER",
+        "level": "INFO"
+      },
+      {
+        "time": "2026-12-23T08:27:58.880473+00:00",
+        "event": "Log saved to data/uploaded_logs/20261223_082757_93fc87_false_alarm.log (5 lines).",
+        "actor": "STORAGE",
+        "level": "INFO"
+      },
+      {
+        "time": "2026-12-23T08:28:00.053783+00:00",
+        "event": "Started local LangGraph agent on src/data/uploaded_logs/20261223_082757_93fc87_false_alarm.log.",
+        "actor": "LANGGRAPH_AGENT",
+        "level": "INFO"
+      },
+      {
+        "time": "2026-12-23T08:28:01.710152+00:00",
+        "event": "Saved report src/data/reports/rep-f6c6247173.json (severity=Low, source=langgraph-local).",
+        "actor": "LANGGRAPH_AGENT",
+        "level": "SUCCESS"
+      }
+    ],
+    "created_at": "2026-12-23T08:27:58.880473+00:00",
+    "updated_at": "2026-12-23T08:28:01.710152+00:00"
+  }
+]

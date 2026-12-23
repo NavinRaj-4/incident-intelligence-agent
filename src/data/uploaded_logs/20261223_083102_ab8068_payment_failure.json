@@ -1,0 +1,32 @@
+[
+  {
+    "timestamp": "2026-12-23T09:15:01Z",
+    "level": "INFO",
+    "service": "PaymentAPI",
+    "message": "Payment service started"
+  },
+  {
+    "timestamp": "2026-12-23T09:15:10Z",
+    "level": "WARN",
+    "service": "PaymentAPI",
+    "message": "Database response time exceeded 5 seconds"
+  },
+  {
+    "timestamp": "2026-12-23T09:15:15Z",
+    "level": "ERROR",
+    "service": "PaymentAPI",
+    "message": "Database connection timeout"
+  },
+  {
+    "timestamp": "2026-12-23T09:15:20Z",
+    "level": "ERROR",
+    "service": "PaymentAPI",
+    "message": "Transaction failed"
+  },
+  {
+    "timestamp": "2026-12-23T09:15:25Z",
+    "level": "CRITICAL",
+    "service": "PaymentAPI",
+    "message": "Payment gateway unavailable"
+  }
+]

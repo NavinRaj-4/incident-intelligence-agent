@@ -26,31 +26,77 @@ def mask_secrets(text: str) -> str:
     return text
 
 
-# --- 2. Core Read-Only Loader (Supports CSV and JSON) ---
+# --- 2. Helper: Parse plain-text .log / .txt lines into structured rows ---
+_TIMESTAMP_RE = re.compile(
+    r"(?P<ts>\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?|\d{2}:\d{2}:\d{2})"
+)
+_LEVEL_RE = re.compile(r"\b(CRITICAL|FATAL|ERROR|WARNING|WARN|INFO|DEBUG)\b", re.IGNORECASE)
+_BRACKET_RE = re.compile(r"\[([A-Za-z0-9_.:/\-]+)\]")
+_LEVEL_TOKENS = {"CRITICAL", "FATAL", "ERROR", "WARNING", "WARN", "INFO", "DEBUG"}
+
+
+def _parse_text_logs(log_file_path: str) -> pd.DataFrame:
+    """Parse plain-text .log or .txt files into a normalized DataFrame."""
+    try:
+        with open(log_file_path, "r", encoding="utf-8") as handle:
+            lines = handle.readlines()
+    except UnicodeDecodeError:
+        with open(log_file_path, "r", encoding="latin-1", errors="replace") as handle:
+            lines = handle.readlines()
+
+    rows = []
+    for raw_line in lines:
+        line = raw_line.strip()
+        if not line:
+            continue
+
+        ts_match = _TIMESTAMP_RE.search(line)
+        lvl_match = _LEVEL_RE.search(line)
+
+        service = "unknown"
+        for candidate in _BRACKET_RE.findall(line):
+            if candidate.upper() not in _LEVEL_TOKENS and not _TIMESTAMP_RE.fullmatch(candidate):
+                service = candidate
+                break
+
+        rows.append({
+            "timestamp": ts_match.group("ts") if ts_match else "N/A",
+            "service": service,
+            "level": lvl_match.group(1).upper() if lvl_match else "INFO",
+            "message": mask_secrets(line),
+        })
+
+    return pd.DataFrame(rows, columns=["timestamp", "service", "level", "message"])
+
+
+# --- 3. Core Read-Only Loader (Supports CSV, JSON, LOG, and TXT) ---
 def load_logs(log_file_path: str) -> pd.DataFrame:
     """
-    Read-only function that loads a CSV or JSON log file into a Pandas DataFrame
+    Read-only function that loads a CSV, JSON, LOG, or TXT log file into a Pandas DataFrame
     and applies secret masking to the message column.
     """
     if not os.path.exists(log_file_path):
         raise FileNotFoundError(f"Log file not found: {log_file_path}")
 
-    if log_file_path.endswith(".csv"):
+    lower_path = log_file_path.lower()
+    if lower_path.endswith(".csv"):
         df = pd.read_csv(log_file_path)
-    elif log_file_path.endswith(".json"):
+    elif lower_path.endswith(".json"):
         df = pd.read_json(log_file_path)
+    elif lower_path.endswith((".log", ".txt")):
+        df = _parse_text_logs(log_file_path)
     else:
-        raise ValueError("Unsupported log format. Please provide a .csv or .json file.")
+        raise ValueError("Unsupported log format. Please provide a .csv, .json, .log, or .txt file.")
 
     # Normalize column names to lowercase so slightly different files still work
     df.columns = [c.strip().lower() for c in df.columns]
 
-    # Mask secrets in the message column if present
-    if "message" in df.columns:
+    # Mask secrets in the message column if present (plain-text rows are already masked)
+    if "message" in df.columns and not lower_path.endswith((".log", ".txt")):
         df["message"] = df["message"].astype(str).apply(mask_secrets)
 
-    # Sort chronologically if a timestamp column exists
-    if "timestamp" in df.columns:
+    # Sort chronologically if a timestamp column exists (skip if all timestamps are N/A)
+    if "timestamp" in df.columns and (df["timestamp"] != "N/A").any():
         df = df.sort_values(by="timestamp").reset_index(drop=True)
 
     return df

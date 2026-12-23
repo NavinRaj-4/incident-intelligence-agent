@@ -1,0 +1,68 @@
+{
+  "id": "rep-9c387aa466",
+  "incident_id": "inc-d33ffff09c",
+  "incident_code": "INC-2026-0002",
+  "incident_title": "kubernetes.log",
+  "service": "Auto-Detected",
+  "environment": "Production",
+  "status": "Critical",
+  "classification": "Infrastructure",
+  "severity": "Critical",
+  "root_cause": "Liveness probe failure causing container exit and subsequent CrashLoopBackOff",
+  "confidence": 95.0,
+  "evidence": [
+    {
+      "id": "EV-01",
+      "source": "unknown",
+      "timestamp": "2026-12-22T10:00:20Z",
+      "snippet": "2026-12-22T10:00:20Z WARN Liveness probe failed",
+      "relevance": "HIGH"
+    },
+    {
+      "id": "EV-02",
+      "source": "unknown",
+      "timestamp": "2026-12-22T10:00:30Z",
+      "snippet": "2026-12-22T10:00:30Z ERROR Container exited unexpectedly",
+      "relevance": "HIGH"
+    },
+    {
+      "id": "EV-03",
+      "source": "unknown",
+      "timestamp": "2026-12-22T10:00:40Z",
+      "snippet": "2026-12-22T10:00:40Z CRITICAL CrashLoopBackOff",
+      "relevance": "HIGH"
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-12-22T10:00:20Z",
+      "phase": "unknown",
+      "event": "Liveness probe failed for the container",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-22T10:00:30Z",
+      "phase": "unknown",
+      "event": "Container exited unexpectedly",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-22T10:00:40Z",
+      "phase": "unknown",
+      "event": "Container entered CrashLoopBackOff state",
+      "level": "CRITICAL"
+    }
+  ],
+  "causal_chain": [
+    "Liveness probe failed",
+    "Container exited unexpectedly",
+    "Container entered CrashLoopBackOff state"
+  ],
+  "dependency_graph": null,
+  "report_text": "INCIDENT REPORT :: INC-20261223-082910\n================================================\nTitle           : kubernetes.log\nService         : Auto-Detected (Production)\nReal Incident   : YES\nClassification  : Infrastructure\nSeverity        : CRITICAL\nConfidence      : 95.0%\nLog File        : 20261223_082859_3bb5c8_kubernetes.log\nAgent Source    : src/agent/graph.py::run_incident_agent\n\nROOT CAUSE\n----------\nLiveness probe failure causing container exit and subsequent CrashLoopBackOff\n\nCONFIDENCE JUSTIFICATION\n------------------------\nDirect chronological log evidence clearly maps the sequence from liveness probe failure to unexpected container exit and final CrashLoopBackOff state.",
+  "recommendations": [],
+  "ai_source": "langgraph-local",
+  "ai_endpoint": "src/agent/graph.py::run_incident_agent",
+  "file_name": "rep-9c387aa466.json",
+  "created_at": "2026-12-23T08:29:12.431190+00:00"
+}
