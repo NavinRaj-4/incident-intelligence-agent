@@ -1,0 +1,9 @@
+timestamp,service,level,message
+2026-12-21T10:00:01Z,checkout-api,INFO,Health check passed
+2026-12-21T10:00:15Z,postgres-db,INFO,Active connections: 18/20
+2026-12-21T10:01:02Z,report-worker,INFO,Starting hourly batch job with api_key=sk_live_9988776655
+2026-12-21T10:01:10Z,postgres-db,WARNING,Active connections: 20/20 (max_connections limit reached)
+2026-12-21T10:01:12Z,postgres-db,ERROR,FATAL: remaining connection slots are reserved for non-replication superuser connections (password=SuperSecret123!)
+2026-12-21T10:01:14Z,checkout-api,ERROR,Database connection timeout after 2000ms while querying orders table
+2026-12-21T10:01:15Z,checkout-api,ERROR,HTTP 500 Internal Server Error returned for POST /api/v1/checkout
+2026-12-21T10:01:18Z,api-gateway,ERROR,Upstream service checkout-api failed with status 500

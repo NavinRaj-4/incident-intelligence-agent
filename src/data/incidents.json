@@ -1,5 +1,48 @@
 [
   {
+    "id": "inc-d765f853f4",
+    "incident_code": "INC-2026-0005",
+    "title": "db_failure.csv",
+    "service": "Auto-Detected",
+    "environment": "Production",
+    "priority": "Medium",
+    "description": "",
+    "log_filename": "db_failure.csv",
+    "stored_log_filename": "20261224_070033_1b916c_db_failure.csv",
+    "log_line_count": 9,
+    "uploaded_log": "timestamp,service,level,message\r\n2026-12-21T10:00:01Z,checkout-api,INFO,Health check passed\r\n2026-12-21T10:00:15Z,postgres-db,INFO,Active connections: 18/20\r\n2026-12-21T10:01:02Z,report-worker,INFO,Starting hourly batch job with api_key=sk_live_9988776655\r\n2026-12-21T10:01:10Z,postgres-db,WARNING,Active connections: 20/20 (max_connections limit reached)\r\n2026-12-21T10:01:12Z,postgres-db,ERROR,FATAL: remaining connection slots are reserved for non-replication superuser connections (password=SuperSecret123!)\r\n2026-12-21T10:01:14Z,checkout-api,ERROR,Database connection timeout after 2000ms while querying orders table\r\n2026-12-21T10:01:15Z,checkout-api,ERROR,HTTP 500 Internal Server Error returned for POST /api/v1/checkout\r\n2026-12-21T10:01:18Z,api-gateway,ERROR,Upstream service checkout-api failed with status 500",
+    "status": "Critical",
+    "report_id": "rep-c3c5fee07d",
+    "timeline": [
+      {
+        "time": "2026-12-24T07:00:36.886039+00:00",
+        "event": "Incident created for Auto-Detected (Production).",
+        "actor": "USER",
+        "level": "INFO"
+      },
+      {
+        "time": "2026-12-24T07:00:36.886039+00:00",
+        "event": "Log saved to data/uploaded_logs/20261224_070033_1b916c_db_failure.csv (9 lines).",
+        "actor": "STORAGE",
+        "level": "INFO"
+      },
+      {
+        "time": "2026-12-24T07:00:38.062164+00:00",
+        "event": "Started local LangGraph agent on src/data/uploaded_logs/20261224_070033_1b916c_db_failure.csv.",
+        "actor": "LANGGRAPH_AGENT",
+        "level": "INFO"
+      },
+      {
+        "time": "2026-12-24T07:00:45.610081+00:00",
+        "event": "Saved report src/data/reports/rep-c3c5fee07d.json (severity=Critical, source=langgraph-local).",
+        "actor": "LANGGRAPH_AGENT",
+        "level": "CRITICAL"
+      }
+    ],
+    "created_at": "2026-12-24T07:00:36.886039+00:00",
+    "updated_at": "2026-12-24T07:00:45.610081+00:00"
+  },
+  {
     "id": "inc-9b712364c0",
     "incident_code": "INC-2026-0004",
     "title": "payment_api.log",
