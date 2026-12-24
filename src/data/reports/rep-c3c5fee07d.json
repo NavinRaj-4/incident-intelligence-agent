@@ -1,0 +1,75 @@
+{
+  "id": "rep-c3c5fee07d",
+  "incident_id": "inc-d765f853f4",
+  "incident_code": "INC-2026-0005",
+  "incident_title": "db_failure.csv",
+  "service": "Auto-Detected",
+  "environment": "Production",
+  "status": "Critical",
+  "classification": "Database",
+  "severity": "Critical",
+  "root_cause": "Postgres database reached its maximum connections limit of 20.",
+  "confidence": 100.0,
+  "evidence": [
+    {
+      "id": "EV-01",
+      "source": "postgres-db",
+      "timestamp": "2026-12-21T10:01:10Z",
+      "snippet": "[2026-12-21T10:01:10Z] [postgres-db] [WARNING] Active connections: 20/20 (max_connections limit reached)",
+      "relevance": "HIGH"
+    },
+    {
+      "id": "EV-02",
+      "source": "postgres-db",
+      "timestamp": "2026-12-21T10:01:12Z",
+      "snippet": "[2026-12-21T10:01:12Z] [postgres-db] [ERROR] FATAL: remaining connection slots are reserved for non-replication superuser connections (password=[REDACTED])",
+      "relevance": "HIGH"
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-12-21T10:01:10Z",
+      "phase": "postgres-db",
+      "event": "Postgres database reaches its maximum connections limit of 20.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-21T10:01:12Z",
+      "phase": "postgres-db",
+      "event": "Postgres emits a FATAL error indicating remaining connection slots are reserved for superusers.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-21T10:01:14Z",
+      "phase": "checkout-api",
+      "event": "Checkout API encounters a database connection timeout while querying the orders table.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-21T10:01:15Z",
+      "phase": "checkout-api",
+      "event": "Checkout API returns an HTTP 500 Internal Server Error for the checkout endpoint.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-21T10:01:18Z",
+      "phase": "api-gateway",
+      "event": "API gateway logs an upstream failure as the checkout-api returns status 500.",
+      "level": "CRITICAL"
+    }
+  ],
+  "causal_chain": [
+    "Postgres max connections limit reached",
+    "Postgres fatal connection error",
+    "Checkout-api database connection timeout",
+    "Checkout-api HTTP 500 Internal Server Error",
+    "API gateway upstream service failure"
+  ],
+  "dependency_graph": null,
+  "report_text": "INCIDENT REPORT :: INC-20261224-070043\n================================================\nTitle           : db_failure.csv\nService         : Auto-Detected (Production)\nReal Incident   : YES\nClassification  : Database\nSeverity        : CRITICAL\nConfidence      : 100.0%\nLog File        : 20261224_070033_1b916c_db_failure.csv\nAgent Source    : src/agent/graph.py::run_incident_agent\n\nROOT CAUSE\n----------\nPostgres database reached its maximum connections limit of 20.\n\nCONFIDENCE JUSTIFICATION\n------------------------\nDirect error and warning logs explicitly prove that the postgres database hit its maximum connections limit and emitted fatal connection errors prior to any downstream service timeouts or HTTP 500 errors.",
+  "recommendations": [],
+  "ai_source": "langgraph-local",
+  "ai_endpoint": "src/agent/graph.py::run_incident_agent",
+  "file_name": "rep-c3c5fee07d.json",
+  "created_at": "2026-12-24T07:00:45.600575+00:00"
+}
