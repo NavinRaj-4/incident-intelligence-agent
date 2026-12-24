@@ -1,0 +1,23 @@
+{
+  "id": "rep-260888440d",
+  "incident_id": "inc-9b712364c0",
+  "incident_code": "INC-2026-0004",
+  "incident_title": "payment_api.log",
+  "service": "Auto-Detected",
+  "environment": "Production",
+  "status": "Investigated",
+  "classification": "False Alarm (Unknown)",
+  "severity": "Low",
+  "root_cause": "None (classified as false alarm / noise)",
+  "confidence": 100.0,
+  "evidence": [],
+  "timeline": [],
+  "causal_chain": [],
+  "dependency_graph": null,
+  "report_text": "INCIDENT REPORT :: INC-2026-0004\n================================================\nTitle           : payment_api.log\nService         : Auto-Detected (Production)\nReal Incident   : NO (False Alarm / Noise)\nClassification  : False Alarm (Unknown)\nSeverity        : LOW\nConfidence      : 100.0%\nLog File        : 20261223_083440_f46f41_payment_api.log\nAgent Source    : src/agent/graph.py::run_incident_agent\n\nROOT CAUSE\n----------\nNone (classified as false alarm / noise)\n\nDETECTION REASON\n----------------\nAll logs are at the INFO level with no error or warning indicators, representing normal system operation and transient noise.\n\nCONFIDENCE JUSTIFICATION\n------------------------\nLogs were filtered out as non-incident noise during Detection.",
+  "recommendations": [],
+  "ai_source": "langgraph-local",
+  "ai_endpoint": "src/agent/graph.py::run_incident_agent",
+  "file_name": "rep-260888440d.json",
+  "created_at": "2026-12-23T08:34:44.371578+00:00"
+}

@@ -1,0 +1,8 @@
+2026-12-23 09:15:01 PaymentService started successfully
+2026-12-23 09:15:04 Received payment request for Order #84721
+2026-12-23 09:15:06 Connecting to payment database...
+2026-12-23 09:15:18 Database response exceeded timeout threshold (12000 ms)
+2026-12-23 09:15:19 Unable to fetch customer transaction details
+2026-12-23 09:15:20 Rolling back transaction
+2026-12-23 09:15:21 Returning HTTP 504 to client
+2026-12-23 09:15:22 Request completed

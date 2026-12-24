@@ -1,0 +1,23 @@
+{
+  "id": "rep-f6c6247173",
+  "incident_id": "inc-4188134759",
+  "incident_code": "INC-2026-0001",
+  "incident_title": "false_alarm.log",
+  "service": "Auto-Detected",
+  "environment": "Production",
+  "status": "Investigated",
+  "classification": "False Alarm (Unknown)",
+  "severity": "Low",
+  "root_cause": "None (classified as false alarm / noise)",
+  "confidence": 100.0,
+  "evidence": [],
+  "timeline": [],
+  "causal_chain": [],
+  "dependency_graph": null,
+  "report_text": "INCIDENT REPORT :: INC-2026-0001\n================================================\nTitle           : false_alarm.log\nService         : Auto-Detected (Production)\nReal Incident   : NO (False Alarm / Noise)\nClassification  : False Alarm (Unknown)\nSeverity        : LOW\nConfidence      : 100.0%\nLog File        : 20261223_082757_93fc87_false_alarm.log\nAgent Source    : src/agent/graph.py::run_incident_agent\n\nROOT CAUSE\n----------\nNone (classified as false alarm / noise)\n\nDETECTION REASON\n----------------\nAll logs are at the INFO level with no errors, warnings, or anomalies reported, indicating normal system operations and a false alarm/transient state.\n\nCONFIDENCE JUSTIFICATION\n------------------------\nLogs were filtered out as non-incident noise during Detection.",
+  "recommendations": [],
+  "ai_source": "langgraph-local",
+  "ai_endpoint": "src/agent/graph.py::run_incident_agent",
+  "file_name": "rep-f6c6247173.json",
+  "created_at": "2026-12-23T08:28:01.706322+00:00"
+}

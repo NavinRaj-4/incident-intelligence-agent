@@ -1,0 +1,142 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #fff8ee;
+  --surface: #ffffff;
+  --ink: #111111;
+  --coral: #ff6b6b;
+  --purple: #a78bfa;
+  --teal: #4ecdc4;
+  --yellow: #ffe66d;
+  --pink: #ffd6d6;
+  --sky: #74c0fc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background-color: #fff8ee;
+  color: #111111;
+  font-family: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+}
+
+.nb-dot-grid {
+  background-color: #fff8ee;
+  background-image: radial-gradient(rgba(17, 17, 17, 0.085) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+}
+
+/* Chunky Neo-Brutalist scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #fff8ee;
+  border-left: 2px solid #111111;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ffe66d;
+  border: 2px solid #111111;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #4ecdc4;
+}
+
+/* Reusable Neo-Brutalism components */
+@layer components {
+  .term-card {
+    @apply bg-white border-[2.5px] border-[#111111] rounded-xl transition-all duration-150;
+    box-shadow: 4px 4px 0px #111111;
+  }
+
+  .term-btn {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border-[2.5px] border-[#111111] bg-[#FF6B6B] text-[#111111] text-xs font-bold uppercase tracking-wider transition-all duration-150 hover:bg-[#FF5252] hover:-translate-x-[1px] hover:-translate-y-[1px] active:translate-x-[2px] active:translate-y-[2px] disabled:opacity-45 disabled:cursor-not-allowed;
+    box-shadow: 3px 3px 0px #111111;
+  }
+
+  .term-btn:hover:not(:disabled) {
+    box-shadow: 5px 5px 0px #111111;
+  }
+
+  .term-btn:active:not(:disabled) {
+    box-shadow: 1px 1px 0px #111111;
+  }
+
+  .term-btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border-[2.5px] border-[#111111] bg-[#FFFFFF] text-[#111111] text-xs font-bold uppercase tracking-wider transition-all duration-150 hover:bg-[#FFE66D] hover:-translate-x-[1px] hover:-translate-y-[1px] active:translate-x-[2px] active:translate-y-[2px] disabled:opacity-45 disabled:cursor-not-allowed;
+    box-shadow: 3px 3px 0px #111111;
+  }
+
+  .term-btn-secondary:hover:not(:disabled) {
+    box-shadow: 5px 5px 0px #111111;
+  }
+
+  .term-btn-secondary:active:not(:disabled) {
+    box-shadow: 1px 1px 0px #111111;
+  }
+
+  .term-btn-accent {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border-[2.5px] border-[#111111] bg-[#4ECDC4] text-[#111111] text-xs font-bold uppercase tracking-wider transition-all duration-150 hover:bg-[#38BFB5] hover:-translate-x-[1px] hover:-translate-y-[1px] active:translate-x-[2px] active:translate-y-[2px] disabled:opacity-45 disabled:cursor-not-allowed;
+    box-shadow: 3px 3px 0px #111111;
+  }
+
+  .term-btn-accent:hover:not(:disabled) {
+    box-shadow: 5px 5px 0px #111111;
+  }
+
+  .term-btn-critical {
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border-[2.5px] border-[#111111] bg-[#FFD6D6] text-[#111111] text-xs font-bold uppercase tracking-wider transition-all duration-150 hover:bg-[#FF6B6B] active:translate-x-[2px] active:translate-y-[2px] disabled:opacity-45 disabled:cursor-not-allowed;
+    box-shadow: 3px 3px 0px #111111;
+  }
+
+  .term-input {
+    @apply w-full bg-white border-[2.5px] border-[#111111] rounded-lg px-3.5 py-2.5 text-sm text-[#111111] placeholder:text-[#666666] focus:outline-none focus:bg-[#FFFDF7] transition-all;
+    box-shadow: 2px 2px 0px #111111;
+  }
+
+  .term-input:focus {
+    box-shadow: 4px 4px 0px #111111;
+  }
+
+  .term-label {
+    @apply block text-xs font-bold uppercase tracking-[0.1em] text-[#111111] mb-1.5;
+  }
+}
+
+/* Blinking block cursor retained softly for typing animation */
+@keyframes cursorBlink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.cursor-blink {
+  animation: cursorBlink 1s step-end infinite;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+}

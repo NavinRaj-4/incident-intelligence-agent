@@ -1,0 +1,82 @@
+{
+  "id": "rep-aa74ad0749",
+  "incident_id": "inc-e6fc748deb",
+  "incident_code": "INC-2026-0003",
+  "incident_title": "payment_failure.json",
+  "service": "Auto-Detected",
+  "environment": "Production",
+  "status": "Critical",
+  "classification": "Database",
+  "severity": "Critical",
+  "root_cause": "Database response time degradation exceeding 5 seconds leading to connection timeouts.",
+  "confidence": 100.0,
+  "evidence": [
+    {
+      "id": "EV-01",
+      "source": "PaymentAPI",
+      "timestamp": "2026-12-23 09:15:10+00:00",
+      "snippet": "[2026-12-23 09:15:10+00:00] [PaymentAPI] [WARN] Database response time exceeded 5 seconds",
+      "relevance": "HIGH"
+    },
+    {
+      "id": "EV-02",
+      "source": "PaymentAPI",
+      "timestamp": "2026-12-23 09:15:15+00:00",
+      "snippet": "[2026-12-23 09:15:15+00:00] [PaymentAPI] [ERROR] Database connection timeout",
+      "relevance": "HIGH"
+    },
+    {
+      "id": "EV-03",
+      "source": "PaymentAPI",
+      "timestamp": "2026-12-23 09:15:20+00:00",
+      "snippet": "[2026-12-23 09:15:20+00:00] [PaymentAPI] [ERROR] Transaction failed",
+      "relevance": "HIGH"
+    },
+    {
+      "id": "EV-04",
+      "source": "PaymentAPI",
+      "timestamp": "2026-12-23 09:15:25+00:00",
+      "snippet": "[2026-12-23 09:15:25+00:00] [PaymentAPI] [CRITICAL] Payment gateway unavailable",
+      "relevance": "HIGH"
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-12-23 09:15:10+00:00",
+      "phase": "PaymentAPI",
+      "event": "Database response time exceeded 5 seconds warning.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-23 09:15:15+00:00",
+      "phase": "PaymentAPI",
+      "event": "Database connection timeout error.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-23 09:15:20+00:00",
+      "phase": "PaymentAPI",
+      "event": "Transaction failed error.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-23 09:15:25+00:00",
+      "phase": "PaymentAPI",
+      "event": "Critical payment gateway unavailable error.",
+      "level": "CRITICAL"
+    }
+  ],
+  "causal_chain": [
+    "Database response time exceeded 5 seconds warning",
+    "Database connection timeout error",
+    "Transaction failed error",
+    "Critical payment gateway unavailable error"
+  ],
+  "dependency_graph": null,
+  "report_text": "INCIDENT REPORT :: INC-20261223-083112\n================================================\nTitle           : payment_failure.json\nService         : Auto-Detected (Production)\nReal Incident   : YES\nClassification  : Database\nSeverity        : CRITICAL\nConfidence      : 100.0%\nLog File        : 20261223_083102_ab8068_payment_failure.json\nAgent Source    : src/agent/graph.py::run_incident_agent\n\nROOT CAUSE\n----------\nDatabase response time degradation exceeding 5 seconds leading to connection timeouts.\n\nCONFIDENCE JUSTIFICATION\n------------------------\nDirect chronological log evidence captures the exact sequence from initial database latency warning through connection timeout, transaction failure, and final service unavailability.",
+  "recommendations": [],
+  "ai_source": "langgraph-local",
+  "ai_endpoint": "src/agent/graph.py::run_incident_agent",
+  "file_name": "rep-aa74ad0749.json",
+  "created_at": "2026-12-23T08:31:16.081528+00:00"
+}
