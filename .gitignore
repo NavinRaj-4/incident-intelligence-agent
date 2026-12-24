@@ -1,4 +1,51 @@
+# Environment variables & secrets (keep .env.example tracked)
 .env
+.env.*
+*.env
+!.env.example
+!**/.env.example
+
+# Python
 venv/
+.venv/
+env/
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / Vite Frontend
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+frontend/dist-ssr/
+*.local
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Runtime generated data (keep sample data/db_failure.csv tracked)
+src/data/incidents.json
+src/data/uploaded_logs/*
+src/data/reports/*
+!src/data/uploaded_logs/.gitkeep
+!src/data/reports/.gitkeep
+
+# Temporary & log files
+*.tmp
+*.log
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
