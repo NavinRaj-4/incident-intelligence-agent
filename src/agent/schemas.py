@@ -2,93 +2,146 @@ from typing import List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
-# --- Step 1 Output: Detection Agent ---
-class DetectionResult(BaseModel):
-    is_real_incident: bool = Field(
-        description="True if this is a real system failure; False if it is transient noise or a false alarm."
-    )
-    failure_domain: Literal[
-        "database", "api", "data_pipeline", "infrastructure", "unknown"
-    ] = Field(
-        description="Category of the failure. Use 'unknown' if it does not clearly fit."
-    )
-    severity: Literal["low", "medium", "high", "critical"] = Field(
-        description="Impact severity based on the alert signal."
-    )
-    detection_reason: str = Field(
-        description="Brief explanation of why this was flagged as a real incident or a false alarm."
-    )
-
-
-# --- Supporting Building Blocks for Investigation & Diagnosis ---
-class TimelineEvent(BaseModel):
-    timestamp: str = Field(
-        description="Exact timestamp copied verbatim from the log line."
-    )
-    service: str = Field(
-        description="Name of the service or component that emitted this log."
-    )
-    summary: str = Field(
-        description="Short description of what happened at this exact moment."
-    )
-
+# ==========================================
+# LEVEL 1 SCHEMAS (Detection, Investigation, Diagnosis)
+# ==========================================
 
 class EvidenceItem(BaseModel):
-    timestamp: str = Field(
-        description="Exact timestamp from the source log."
-    )
-    source_service: str = Field(
-        description="Service or file where this evidence came from."
-    )
-    verbatim_log: str = Field(
-        description="Exact, unaltered log message copied directly from tool output. Never paraphrase or invent."
-    )
+    timestamp: str = Field(description="Exact timestamp from the log line")
+    source_service: str = Field(description="Service name from the log line")
+    verbatim_log: str = Field(description="Exact masked log line quoted verbatim")
 
 
-# --- Step 2 Output: Investigation Agent ---
-class InvestigationResult(BaseModel):
-    timeline: List[TimelineEvent] = Field(
-        description="Chronological sequence of key events reconstructed from logs."
-    )
-    hypotheses: List[str] = Field(
-        description="Possible explanations for the incident based on observed logs and dependencies."
-    )
-    collected_evidence: List[EvidenceItem] = Field(
-        description="Exact verbatim log lines supporting the investigation."
-    )
+class TimelineEvent(BaseModel):
+    timestamp: str = Field(description="Exact timestamp of the event")
+    service: str = Field(description="Service involved in the event")
+    summary: str = Field(description="Brief factual summary of what happened")
 
 
-# --- Step 3 Output: Final Level 1 Incident Report (Diagnosis Agent) ---
-class IncidentReport(BaseModel):
-    incident_id: str = Field(
-        description="Unique identifier for the incident (e.g., INC-2026-001)."
-    )
+class DetectionResult(BaseModel):
     is_real_incident: bool = Field(
-        description="Whether this was confirmed as a real incident."
+        description="True if logs indicate a real incident/degradation; False for normal INFO noise"
     )
-    failure_classification: str = Field(
-        description="Failure domain classification (e.g., database, api, data_pipeline)."
+    failure_classification: Literal["database", "api", "data_pipeline", "infrastructure", "unknown"] = Field(
+        default="unknown",
+        description="High-level category of the detected incident",
     )
     severity: Literal["low", "medium", "high", "critical"] = Field(
-        description="Overall severity level."
+        default="low",
+        description="Severity of the incident based on log errors",
     )
-    root_cause: str = Field(
-        description="Clear, concise statement of the root cause. State 'Insufficient evidence' if unproven."
+    detection_reason: str = Field(
+        description="Short factual explanation of why this was flagged as an incident or false alarm"
     )
+
+
+class InvestigationResult(BaseModel):
     causal_chain: List[str] = Field(
-        description="Ordered step-by-step chain from root cause to symptom (e.g., ['DB pool exhausted', 'API timeouts', 'HTTP 500 spike'])."
+        default_factory=list,
+        description="Ordered step-by-step chain from initial trigger to downstream symptoms",
     )
     supporting_evidence: List[EvidenceItem] = Field(
-        description="Verbatim log lines that directly prove the root cause."
-    )
-    confidence_score: float = Field(
-        ge=0.0,
-        le=1.0,
-        description="Confidence from 0.0 to 1.0 based strictly on evidence completeness (not guesswork)."
-    )
-    confidence_justification: str = Field(
-        description="Why this specific confidence score was assigned (e.g., what evidence is present or missing)."
+        default_factory=list,
+        description="Verbatim log lines supporting the causal chain",
     )
     investigation_timeline: List[TimelineEvent] = Field(
-        description="Chronological timeline of events leading up to and during the incident."
+        default_factory=list,
+        description="Chronological timeline of key events across services",
+    )
+
+
+class IncidentReport(BaseModel):
+    incident_id: str = Field(description="Unique incident ID, e.g., INC-20261222-164509")
+    is_real_incident: bool = Field(description="Whether a real incident was detected")
+    failure_classification: Literal["database", "api", "data_pipeline", "infrastructure", "unknown"] = Field(
+        description="Category of failure"
+    )
+    severity: Literal["low", "medium", "high", "critical"] = Field(description="Severity level")
+    root_cause: str = Field(description="Concise, evidence-backed root cause statement")
+    causal_chain: List[str] = Field(default_factory=list)
+    supporting_evidence: List[EvidenceItem] = Field(default_factory=list)
+    confidence_score: float = Field(ge=0.0, le=1.0, description="Confidence between 0.0 and 1.0")
+    confidence_justification: str = Field(description="Why this confidence score was assigned")
+    investigation_timeline: List[TimelineEvent] = Field(default_factory=list)
+
+
+# ==========================================
+# LEVEL 2 SCHEMAS (Remediation, Risk, Impact, Validation, Rollback & Approval)
+# ==========================================
+
+class RemediationRecommendation(BaseModel):
+    summary: str = Field(
+        description="One-sentence summary of the recommended fix for the root cause"
+    )
+    recommended_actions: List[str] = Field(
+        description="Concrete, read-only step-by-step actions an engineer can review and perform manually (no auto-execution)"
+    )
+    priority: Literal["low", "medium", "high", "immediate"] = Field(
+        description="Urgency of applying the recommended fix"
+    )
+    estimated_effort: Literal["low", "medium", "high"] = Field(
+        description="Rough engineering effort required to carry out the fix"
+    )
+
+
+class RiskItem(BaseModel):
+    risk_description: str = Field(
+        description="Specific potential downside or side effect of applying the recommended fix"
+    )
+    severity: Literal["low", "medium", "high"] = Field(
+        description="Potential severity if this risk occurs"
+    )
+    mitigation_hint: str = Field(
+        description="How an engineer can minimize or watch out for this risk"
+    )
+
+
+class RiskAndImpactResult(BaseModel):
+    risks: List[RiskItem] = Field(
+        description="Possible risks created by the proposed remediation"
+    )
+    affected_services: List[str] = Field(
+        description="Services directly affected by the incident or the proposed change"
+    )
+    downstream_dependencies: List[str] = Field(
+        default_factory=list,
+        description="Other applications, dashboards, or components that depend on the affected services",
+    )
+    user_impact_summary: str = Field(
+        description="Plain-English summary of how end users or business workflows are impacted"
+    )
+
+
+class ValidationAndRollbackResult(BaseModel):
+    validation_steps: List[str] = Field(
+        description="Read-only checks or tests to confirm the fix resolved the root cause"
+    )
+    success_criteria: str = Field(
+        description="Measurable condition confirming the system has recovered"
+    )
+    rollback_steps: List[str] = Field(
+        description="Steps to safely restore the previous configuration/state if the fix fails"
+    )
+    rollback_triggers: str = Field(
+        description="Signals or thresholds indicating the engineer should trigger a rollback"
+    )
+
+
+class ApprovalPackage(BaseModel):
+    incident_id: str = Field(description="Matches the Level 1 incident_id")
+    approval_status: Literal["PENDING_HUMAN_APPROVAL", "APPROVED", "REJECTED"] = Field(
+        default="PENDING_HUMAN_APPROVAL",
+        description="Current human-in-the-loop approval state",
+    )
+    execution_mode: Literal["READ_ONLY_RECOMMENDATION_ONLY"] = Field(
+        default="READ_ONLY_RECOMMENDATION_ONLY",
+        description="Guarantees the agent never executes infrastructure changes automatically",
+    )
+    diagnosis_summary: str = Field(description="Short recap of the Level 1 root cause")
+    remediation: RemediationRecommendation
+    risk_and_impact: RiskAndImpactResult
+    validation_and_rollback: ValidationAndRollbackResult
+    reviewer_notes: Optional[str] = Field(
+        default=None,
+        description="Optional comment captured when an engineer approves or rejects via the UI",
     )
