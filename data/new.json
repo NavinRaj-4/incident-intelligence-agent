@@ -1,0 +1,47 @@
+{
+  "export_metadata": {
+    "cluster": "prod-ap-south-1",
+    "generated_at": "2026-12-28T14:35:00Z",
+    "format_version": "2.1"
+  },
+  "data": {
+    "events": [
+      {
+        "time": "2026-12-28T14:20:01Z",
+        "app": "chrony-ntp-daemon",
+        "severity": "WARNING",
+        "msg": "System clock offset detected on node ip-10-42-8-19: local clock is +10842.3s ahead of pool.ntp.org stratum 1 source; slew limit exceeded, stepping paused"
+      },
+      {
+        "time": "2026-12-28T14:20:04Z",
+        "app": "envoy-sidecar",
+        "severity": "ERROR",
+        "msg": "mTLS handshake failed with upstream payment-ledger: x509: certificate has expired or is not yet valid: current time 2026-12-28T17:20:46Z is after 2026-12-28T16:00:00Z (cert_serial=4A:9F:12:0B, secret=sk-live-9876543210)"
+      },
+      {
+        "time": "2026-12-28T14:20:06Z",
+        "app": "auth-verifier",
+        "severity": "ERROR",
+        "msg": "JWT validation rejected for service account svc-checkout: token nbf/exp check failed (Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.fake.sig)"
+      },
+      {
+        "time": "2026-12-28T14:20:09Z",
+        "app": "payment-ledger",
+        "severity": "WARNING",
+        "msg": "Incoming gRPC requests dropped to 0 from node ip-10-42-8-19; peer health check marking pod checkout-worker-7d9f as UNHEALTHY"
+      },
+      {
+        "time": "2026-12-28T14:20:13Z",
+        "app": "kafka-consumer",
+        "severity": "ERROR",
+        "msg": "Consumer group 'settlement-processors' triggered rebalance storm: member checkout-worker-7d9f exceeded max.poll.interval.ms (300000ms) while retrying auth"
+      },
+      {
+        "time": "2026-12-28T14:20:18Z",
+        "app": "order-orchestrator",
+        "severity": "CRITICAL",
+        "msg": "Settlement lag crossed 42,000 messages; duplicate idempotency key conflict detected on retry batch #99124 (notify oncall: sre-lead@company.com)"
+      }
+    ]
+  }
+}

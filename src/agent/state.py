@@ -1,20 +1,18 @@
-from typing import Optional, TypedDict
-from src.agent.schemas import (
-    DetectionResult,
-    InvestigationResult,
-    IncidentReport,
-)
+from typing import Optional
+from typing_extensions import TypedDict
 
 
-class AgentState(TypedDict):
-    # --- Input (provided by test_agent.py or FastAPI backend) ---
-    log_file_path: str       # Path to the CSV/JSON log file in data/
+class AgentState(TypedDict, total=False):
+    # --- Input ---
+    log_file_path: str
 
-    # --- Filled by Detection Node ---
-    detection: Optional[DetectionResult]
+    # --- Level 1 Outputs ---
+    detection: Optional[dict]
+    investigation: Optional[dict]
+    final_report: Optional[dict]
 
-    # --- Filled by Investigation Node ---
-    investigation: Optional[InvestigationResult]
-
-    # --- Filled by Diagnosis Node (Final Output sent to FastAPI/React) ---
-    final_report: Optional[IncidentReport]
+    # --- Level 2 Outputs ---
+    remediation: Optional[dict]
+    risk_impact: Optional[dict]
+    validation_rollback: Optional[dict]
+    approval_package: Optional[dict]

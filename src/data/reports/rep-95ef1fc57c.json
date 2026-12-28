@@ -1,0 +1,128 @@
+{
+  "id": "rep-95ef1fc57c",
+  "incident_id": "inc-2716ca27ee",
+  "incident_code": "INC-2026-0012",
+  "incident_title": "new.json",
+  "service": "Auto-Detected",
+  "environment": "Production",
+  "status": "Critical",
+  "classification": "Infrastructure",
+  "severity": "Critical",
+  "root_cause": "A significant system clock drift on node ip-10-42-8-19, exceeding 10,000 seconds, caused time-sensitive security protocols (mTLS and JWT) to reject requests, leading to cascading service failures.",
+  "confidence": 100.0,
+  "evidence": [
+    {
+      "id": "EV-01",
+      "source": "chrony-ntp-daemon",
+      "timestamp": "2026-12-28T14:20:01Z",
+      "snippet": "[2026-12-28T14:20:01Z] [chrony-ntp-daemon] [WARNING] System clock offset detected on node ip-10-42-8-19: local clock is +10842.3s ahead of pool.ntp.org stratum 1 source; slew limit exceeded, stepping paused",
+      "relevance": "HIGH"
+    },
+    {
+      "id": "EV-02",
+      "source": "envoy-sidecar",
+      "timestamp": "2026-12-28T14:20:04Z",
+      "snippet": "[2026-12-28T14:20:04Z] [envoy-sidecar] [ERROR] mTLS handshake failed with upstream payment-ledger: x509: certificate has expired or is not yet valid: current time 2026-12-28T17:20:46Z is after 2026-12-28T16:00:00Z (cert_serial=4A:9F:12:0B, secret=[REDACTED])",
+      "relevance": "HIGH"
+    },
+    {
+      "id": "EV-03",
+      "source": "auth-verifier",
+      "timestamp": "2026-12-28T14:20:06Z",
+      "snippet": "[2026-12-28T14:20:06Z] [auth-verifier] [ERROR] JWT validation rejected for service account svc-checkout: token nbf/exp check failed (Authorization: Bearer [REDACTED])",
+      "relevance": "HIGH"
+    },
+    {
+      "id": "EV-04",
+      "source": "payment-ledger",
+      "timestamp": "2026-12-28T14:20:09Z",
+      "snippet": "[2026-12-28T14:20:09Z] [payment-ledger] [WARNING] Incoming gRPC requests dropped to 0 from node ip-10-42-8-19; peer health check marking pod checkout-worker-7d9f as UNHEALTHY",
+      "relevance": "HIGH"
+    },
+    {
+      "id": "EV-05",
+      "source": "kafka-consumer",
+      "timestamp": "2026-12-28T14:20:13Z",
+      "snippet": "[2026-12-28T14:20:13Z] [kafka-consumer] [ERROR] Consumer group 'settlement-processors' triggered rebalance storm: member checkout-worker-7d9f exceeded max.poll.interval.ms (300000ms) while retrying auth",
+      "relevance": "HIGH"
+    },
+    {
+      "id": "EV-06",
+      "source": "order-orchestrator",
+      "timestamp": "2026-12-28T14:20:18Z",
+      "snippet": "[2026-12-28T14:20:18Z] [order-orchestrator] [CRITICAL] Settlement lag crossed 42,000 messages; duplicate idempotency key conflict detected on retry batch #99124 (notify oncall: [REDACTED_EMAIL])",
+      "relevance": "HIGH"
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-12-28T14:20:01Z",
+      "phase": "chrony-ntp-daemon",
+      "event": "System clock on node ip-10-42-8-19 drifts by over 10,000 seconds.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-28T14:20:04Z",
+      "phase": "envoy-sidecar",
+      "event": "mTLS handshake failed due to system time discrepancy causing cert validation error.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-28T14:20:06Z",
+      "phase": "auth-verifier",
+      "event": "JWT authentication fails as tokens are rejected due to time drift.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-28T14:20:09Z",
+      "phase": "payment-ledger",
+      "event": "Pod checkout-worker-7d9f is marked unhealthy due to dropped gRPC requests.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-28T14:20:13Z",
+      "phase": "kafka-consumer",
+      "event": "Kafka consumer rebalance storm initiated because of worker auth retries.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-28T14:20:18Z",
+      "phase": "order-orchestrator",
+      "event": "High settlement lag and duplicate transaction errors detected.",
+      "level": "CRITICAL"
+    }
+  ],
+  "causal_chain": [
+    "System clock drift exceeds slew limit on node ip-10-42-8-19",
+    "Clock skew causes mTLS certificate validation failure for upstream requests",
+    "Invalid time-based credentials cause JWT validation rejection for service accounts",
+    "gRPC connection drops trigger health check failures and pod unavailability",
+    "Pod unavailability leads to Kafka consumer rebalance storm in settlement-processors group",
+    "Consumer latency results in order settlement lag and idempotency conflicts"
+  ],
+  "dependency_graph": null,
+  "report_text": "INCIDENT REPORT :: INC-20261228-145849\n================================================\nTitle           : new.json\nService         : Auto-Detected (Production)\nReal Incident   : YES\nClassification  : Infrastructure\nSeverity        : CRITICAL\nConfidence      : 100.0%\nLog File        : 20261228_145827_fca56a_new.json\nAgent Source    : src/agent/graph.py::run_incident_agent\n\nROOT CAUSE\n----------\nA significant system clock drift on node ip-10-42-8-19, exceeding 10,000 seconds, caused time-sensitive security protocols (mTLS and JWT) to reject requests, leading to cascading service failures.\n\nCONFIDENCE JUSTIFICATION\n------------------------\nThe logs provide a clear chronological sequence starting from the initial system clock offset notification through the subsequent failures in mTLS, authentication, and service orchestration.",
+  "recommendations": [
+    {
+      "id": "REC-01",
+      "title": "Synchronize the system clock on node ip-10-42-8-19 to resolve authentication and connectivity failures caused by significant time drift.",
+      "description": "Priority: Immediate | Estimated Effort: Low",
+      "steps": [
+        "Cordon the node ip-10-42-8-19 to prevent new pods from scheduling onto the degraded host.",
+        "Drain all running pods from node ip-10-42-8-19 to allow services to recover on healthy infrastructure.",
+        "Log into the node ip-10-42-8-19 via SSH or serial console.",
+        "Manually force a clock synchronization using 'chronyc -a makestep' or 'ntpdate' if chronyd is unable to recover automatically.",
+        "Verify system time alignment with the authorized NTP pool using 'date' or 'chronyc tracking'.",
+        "Restart the chrony/ntp service to ensure active drift compensation is restored.",
+        "Inspect system logs for signs of hardware clock failure or recurring drift issues.",
+        "Uncordon the node and monitor the stability of the workloads before returning it to the production load balancer pool."
+      ],
+      "risk_level": "Immediate",
+      "estimated_impact": "Effort: Low"
+    }
+  ],
+  "ai_source": "langgraph-local",
+  "ai_endpoint": "src/agent/graph.py::run_incident_agent",
+  "file_name": "rep-95ef1fc57c.json",
+  "created_at": "2026-12-28T14:59:28.884023+00:00"
+}

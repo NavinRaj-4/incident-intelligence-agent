@@ -1,0 +1,23 @@
+{
+  "id": "rep-7eeb72dc54",
+  "incident_id": "inc-5a6f1cee13",
+  "incident_code": "INC-2026-0007",
+  "incident_title": "xAPI-Edu-Data.csv",
+  "service": "Auto-Detected",
+  "environment": "Production",
+  "status": "Investigated",
+  "classification": "False Alarm (Unknown)",
+  "severity": "Low",
+  "root_cause": "None (classified as false alarm / noise)",
+  "confidence": 100.0,
+  "evidence": [],
+  "timeline": [],
+  "causal_chain": [],
+  "dependency_graph": null,
+  "report_text": "INCIDENT REPORT :: INC-2026-0007\n================================================\nTitle           : xAPI-Edu-Data.csv\nService         : Auto-Detected (Production)\nReal Incident   : NO (False Alarm / Noise)\nClassification  : False Alarm (Unknown)\nSeverity        : LOW\nConfidence      : 100.0%\nLog File        : 20261227_085644_0d8c42_xAPI-Edu-Data.csv\nAgent Source    : src/agent/graph.py::run_incident_agent\n\nROOT CAUSE\n----------\nNone (classified as false alarm / noise)\n\nDETECTION REASON\n----------------\nAll sample logs are INFO level with no error indicators or actual failure signals.\n\nCONFIDENCE JUSTIFICATION\n------------------------\nLogs were filtered out as non-incident noise during Detection.",
+  "recommendations": [],
+  "ai_source": "langgraph-local",
+  "ai_endpoint": "src/agent/graph.py::run_incident_agent",
+  "file_name": "rep-7eeb72dc54.json",
+  "created_at": "2026-12-27T08:56:48.375965+00:00"
+}

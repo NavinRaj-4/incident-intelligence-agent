@@ -1,78 +1,101 @@
-from typing import Literal
-from langgraph.graph import StateGraph, START, END
+from langgraph.graph import StateGraph, END
 
 from src.agent.state import AgentState
-from src.agent.nodes import detect_node, investigate_node, diagnose_node
+from src.agent.nodes import (
+    detect_node,
+    investigate_node,
+    diagnose_node,
+    remediate_node,
+    risk_impact_node,
+    validation_rollback_node,
+    approval_package_node,
+)
 
 
-def route_after_detection(state: AgentState) -> Literal["investigate", "__end__"]:
-    """
-    If Detection confirms a real incident, proceed to Investigation.
-    If it is a false alarm/noise, stop immediately to save API calls.
-    """
-    detection = state.get("detection")
-    if detection and detection.is_real_incident:
+def _route_after_detection(state: AgentState) -> str:
+    """Routes real incidents to investigation; stops false alarms immediately."""
+    detection = state.get("detection", {})
+    if detection.get("is_real_incident", False):
         return "investigate"
-    return END
+    return "false_alarm"
 
 
-def build_incident_graph():
-    """Builds and compiles the Level 1 Read-Only Incident Intelligence Graph."""
-    builder = StateGraph(AgentState)
-
-    # 1. Register the 3 agent nodes
-    builder.add_node("detect", detect_node)
-    builder.add_node("investigate", investigate_node)
-    builder.add_node("diagnose", diagnose_node)
-
-    # 2. Wire the flow
-    builder.add_edge(START, "detect")
-    builder.add_conditional_edges(
-        "detect",
-        route_after_detection,
-        {
-            "investigate": "investigate",
-            END: END,
-        },
-    )
-    builder.add_edge("investigate", "diagnose")
-    builder.add_edge("diagnose", END)
-
-    return builder.compile()
-
-
-# Compile once when imported
-incident_graph = build_incident_graph()
-
-
-def run_incident_agent(log_file_path: str) -> dict:
-    """
-    SINGLE ENTRY-POINT CONTRACT FOR FASTAPI BACKEND.
-    Takes only the path to a CSV/JSON log file.
-    Returns a clean JSON-ready dictionary matching the Level 1 report format.
-    """
-    result = incident_graph.invoke({
-        "log_file_path": log_file_path,
-        "detection": None,
-        "investigation": None,
-        "final_report": None,
-    })
-
-    # If real incident: return the full IncidentReport dictionary
-    if result.get("final_report") is not None:
-        return result["final_report"].model_dump()
-
-    # If false alarm: return a clean, predictable JSON summary
-    detection = result.get("detection")
+def _build_false_alarm_report(state: AgentState) -> dict:
+    """Builds a clean Level 1 + Level 2 response when no real incident is detected."""
+    detection = state.get("detection", {})
     return {
         "is_real_incident": False,
-        "failure_classification": detection.failure_domain if detection else "unknown",
-        "severity": detection.severity if detection else "low",
-        "detection_reason": detection.detection_reason if detection else "No real incident detected.",
+        "failure_classification": detection.get("failure_classification", "unknown"),
+        "severity": detection.get("severity", "low"),
+        "detection_reason": detection.get("detection_reason", "No anomalies detected."),
         "root_cause": "None (classified as false alarm / noise)",
         "causal_chain": [],
         "supporting_evidence": [],
         "confidence_score": 1.0,
         "confidence_justification": "Logs were filtered out as non-incident noise during Detection.",
         "investigation_timeline": [],
+        "approval_package": None,
     }
+
+
+def _build_graph():
+    """Compiles the full Level 1 + Level 2 read-only LangGraph workflow."""
+    workflow = StateGraph(AgentState)
+
+    # Level 1 Nodes
+    workflow.add_node("detect", detect_node)
+    workflow.add_node("investigate", investigate_node)
+    workflow.add_node("diagnose", diagnose_node)
+
+    # Level 2 Nodes
+    workflow.add_node("remediate", remediate_node)
+    workflow.add_node("risk_impact", risk_impact_node)
+    workflow.add_node("validation_rollback", validation_rollback_node)
+    workflow.add_node("approval_package", approval_package_node)
+
+    # Entry point
+    workflow.set_entry_point("detect")
+
+    # Conditional branch after Detection
+    workflow.add_conditional_edges(
+        "detect",
+        _route_after_detection,
+        {
+            "investigate": "investigate",
+            "false_alarm": END,
+        },
+    )
+
+    # Level 1 sequential edges
+    workflow.add_edge("investigate", "diagnose")
+
+    # Level 2 sequential edges
+    workflow.add_edge("diagnose", "remediate")
+    workflow.add_edge("remediate", "risk_impact")
+    workflow.add_edge("risk_impact", "validation_rollback")
+    workflow.add_edge("validation_rollback", "approval_package")
+
+    # Stop at human approval boundary (strictly read-only)
+    workflow.add_edge("approval_package", END)
+
+    return workflow.compile()
+
+
+incident_graph = _build_graph()
+
+
+def run_incident_agent(log_file_path: str) -> dict:
+    """
+    Single entry-point function for FastAPI / React and local testing.
+    Returns the Level 1 IncidentReport with the Level 2 ApprovalPackage nested under
+    'approval_package' (or None if classified as a false alarm).
+    """
+    result = incident_graph.invoke({"log_file_path": log_file_path})
+    detection = result.get("detection", {})
+
+    if not detection.get("is_real_incident", False):
+        return _build_false_alarm_report(result)
+
+    output = dict(result.get("final_report", {}))
+    output["approval_package"] = result.get("approval_package")
+    return output

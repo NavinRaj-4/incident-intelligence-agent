@@ -91,6 +91,15 @@ class DependencyGraph(BaseModel):
     edges: List[DependencyEdge] = Field(default_factory=list)
 
 
+class RecommendationItem(BaseModel):
+    id: str = "REC-01"
+    title: str
+    description: str = ""
+    steps: List[str] = Field(default_factory=list)
+    risk_level: Optional[str] = None
+    estimated_impact: Optional[str] = None
+
+
 class ReportResponse(BaseModel):
     id: str
     incident_id: str
@@ -111,7 +120,7 @@ class ReportResponse(BaseModel):
     ai_source: str = "placeholder"
     ai_endpoint: Optional[str] = None
     file_name: Optional[str] = None
-    recommendations: List[str] = Field(default_factory=list)
+    recommendations: List[Union[RecommendationItem, str, Dict[str, Any]]] = Field(default_factory=list)
     created_at: str = Field(default_factory=utc_now_iso)
 
 
@@ -131,3 +140,39 @@ class AIConfigUpdate(BaseModel):
     ai_agent_url: str = Field(..., min_length=7, max_length=500)
     enable_mock_fallback: bool = True
     timeout_seconds: int = Field(default=15, ge=2, le=120)
+
+
+class RecommendationDecisionEntry(BaseModel):
+    decision: str
+    note: str = ""
+    decided_at: str = Field(default_factory=utc_now_iso)
+
+
+class RecommendationDecisionRequest(BaseModel):
+    decision: str = Field(..., pattern="^(accepted|rejected|more_investigation)$")
+    note: str = Field(default="", max_length=1000)
+
+
+class RecommendationSaveRequest(BaseModel):
+    recommendations: List[Union[RecommendationItem, str, Dict[str, Any]]] = Field(default_factory=list)
+    source: str = Field(default="recommendation-agent", max_length=100)
+
+
+class RecommendationResponse(BaseModel):
+    report_id: str
+    incident_id: str
+    incident_code: Optional[str] = None
+    incident_title: Optional[str] = None
+    log_filename: Optional[str] = None
+    classification: str = "Unclassified"
+    severity: str = "Info"
+    root_cause: str = ""
+    confidence: float = 0.0
+    recommendations: List[Union[RecommendationItem, str, Dict[str, Any]]] = Field(default_factory=list)
+    approval_package: Optional[Dict[str, Any]] = None
+    source: str = "none"
+    decision: str = "pending"
+    decision_note: str = ""
+    decision_history: List[RecommendationDecisionEntry] = Field(default_factory=list)
+    updated_at: Optional[str] = None
+    created_at: str = Field(default_factory=utc_now_iso)

@@ -1,0 +1,7 @@
+timestamp,service,level,message
+2026-12-22T13:00:01Z,api-gateway,INFO,Health check passed (avg latency: 38ms)
+2026-12-22T13:00:10Z,checkout-api,INFO,Processed POST /api/v1/checkout (HTTP 200) in 112ms
+2026-12-22T13:00:18Z,postgres-db,INFO,Active connections: 6/20
+2026-12-22T13:00:25Z,redis-cache,INFO,Cache hit ratio: 95.4%; memory usage: 41%
+2026-12-22T13:00:32Z,airflow-scheduler,INFO,DAG daily_shipment_etl completed successfully in 42s
+2026-12-22T13:00:40Z,checkout-api,INFO,Processed POST /api/v1/checkout (HTTP 200) in 105ms

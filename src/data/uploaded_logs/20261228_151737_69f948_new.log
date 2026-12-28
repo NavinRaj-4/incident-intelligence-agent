@@ -1,0 +1,8 @@
+2026-12-28 20:10:02.114 INFO  [kube-proxy] Synced 1,428 iptables rules on worker node k8s-node-07 in 142ms
+2026-12-28 20:11:15.402 WARN  [kernel-netfilter] nf_conntrack: table full (131072/131072 entries), dropping packet on interface eth0 (src=10.244.3.18)
+2026-12-28 20:11:18.889 ERROR [coredns] plugin/errors: 2 inventory-api.prod.svc.cluster.local. A: read udp 10.244.3.18:49210->10.96.0.10:53: i/o timeout
+2026-12-28 20:11:21.005 ERROR [inventory-api] DNS lookup failed for db-replica.internal: Temporary failure in name resolution (api_key=ak_live_7f9e2b1c4d8a)
+2026-12-28 20:11:24.331 WARN  [inventory-api] Retry storm initiated: 312 concurrent threads attempting reconnection to db-replica.internal
+2026-12-28 20:11:29.740 ERROR [order-service] Upstream HTTP call to http://inventory-api.prod.svc.cluster.local/v2/reserve failed: dial tcp: lookup inventory-api.prod.svc.cluster.local: i/o timeout
+2026-12-28 20:11:34.119 ERROR [ingress-nginx] 502 Bad Gateway returned for POST /api/orders/create (client=172.16.4.22, Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.dummy.token)
+2026-12-28 20:11:39.904 CRITICAL [alert-router] Order creation success rate dropped to 18.4% in ap-south-1b; escalating to on-call engineer (platform-oncall@example.com)

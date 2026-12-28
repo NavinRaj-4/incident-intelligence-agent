@@ -75,10 +75,10 @@ export const uploadLogFile = async (file) => {
   return data;
 };
 
-// Local LangGraph AI Agent Trigger (3 sequential Gemini calls may take >25s)
+// Local LangGraph Level 1 + Level 2 Agent Trigger (6 sequential Gemini calls)
 export const investigateIncident = async (id) => {
   const { data } = await api.post(`/investigate/${id}`, undefined, {
-    timeout: 120000,
+    timeout: 180000,
   });
   return data;
 };
@@ -96,6 +96,32 @@ export const fetchReportById = async (id) => {
 
 export const deleteReport = async (id) => {
   const { data } = await api.delete(`/reports/${id}`);
+  return data;
+};
+
+// Recommendations & Human-in-the-Loop Decisions
+export const fetchRecommendations = async () => {
+  const { data } = await api.get('/recommendations');
+  return data;
+};
+
+export const fetchRecommendationById = async (reportId) => {
+  const { data } = await api.get(`/recommendations/${reportId}`);
+  return data;
+};
+
+export const generateRecommendations = async (reportId) => {
+  const { data } = await api.post(`/recommendations/${reportId}/generate`, undefined, {
+    timeout: 180000,
+  });
+  return data;
+};
+
+export const submitRecommendationDecision = async (reportId, decision, note = '') => {
+  const { data } = await api.post(`/recommendations/${reportId}/decision`, {
+    decision,
+    note,
+  });
   return data;
 };
 
