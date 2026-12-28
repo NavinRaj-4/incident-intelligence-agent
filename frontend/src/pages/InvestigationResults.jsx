@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Download, FileJson } from 'lucide-react';
+import { ArrowLeft, Download, FileJson, Lightbulb } from 'lucide-react';
 import CausalChainView from '../components/CausalChainView';
 import LoadingScreen from '../components/LoadingScreen';
 import ProgressBar from '../components/ProgressBar';
@@ -201,6 +201,12 @@ export default function InvestigationResults() {
           <ArrowLeft className="h-4 w-4" /> Return Dashboard
         </Link>
         <div className="flex flex-wrap items-center gap-3">
+          <Link
+            to={`/recommendations/${report.id}`}
+            className="term-btn-accent"
+          >
+            <Lightbulb className="h-4 w-4" /> Recommendations
+          </Link>
           <button
             type="button"
             onClick={() => {

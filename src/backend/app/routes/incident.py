@@ -13,6 +13,7 @@ from app.models.schemas import (
     IncidentStatusUpdate,
     ReportResponse,
 )
+from app.routes.recommendations import save_recommendation_record
 from app.services.ai_service import run_local_incident_agent
 from app.services.database import db_manager
 
@@ -158,6 +159,7 @@ async def investigate_incident(incident_id: str) -> ReportResponse:
 
     severity = agent_result.get("severity", "Info")
     next_status = "Critical" if severity.lower() == "critical" else "Investigated"
+    approval_package = agent_result.pop("approval_package", None)
 
     report_doc = await db_manager.create_report(
         {
@@ -170,6 +172,16 @@ async def investigate_incident(incident_id: str) -> ReportResponse:
             **agent_result,
         }
     )
+
+    # Persist Level 2 approval package & recommendations immediately when returned
+    if approval_package is not None or agent_result.get("recommendations"):
+        await save_recommendation_record(
+            report_id=report_doc["id"],
+            incident_id=incident["id"],
+            recommendations=agent_result.get("recommendations") or [],
+            approval_package=approval_package,
+            source="langgraph-level2",
+        )
 
     await db_manager.update_incident(
         incident["id"],

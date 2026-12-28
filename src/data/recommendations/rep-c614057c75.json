@@ -1,0 +1,77 @@
+{
+  "report_id": "rep-c614057c75",
+  "incident_id": "inc-08534a524c",
+  "recommendations": [
+    {
+      "id": "REC-01",
+      "title": "Investigate and adjust the container liveness probe configuration and application startup health to prevent premature termination and CrashLoopBackOff.",
+      "description": "Priority: Immediate | Estimated Effort: Medium",
+      "steps": [
+        "Inspect the container logs and application metrics to determine why the liveness probe failed.",
+        "Review the current liveness probe threshold settings, such as initialDelaySeconds, periodSeconds, and failureThreshold.",
+        "Check if the application is deadlocked or failing to respond on the liveness endpoint during startup or runtime.",
+        "Update the Kubernetes deployment manifest with more appropriate liveness probe timeouts if the application requires more time to process requests.",
+        "Manually restart or roll back the deployment if necessary after applying the corrected configuration."
+      ],
+      "risk_level": "Immediate",
+      "estimated_impact": "Effort: Medium"
+    }
+  ],
+  "approval_package": {
+    "incident_id": "INC-20261228-144046",
+    "approval_status": "PENDING_HUMAN_APPROVAL",
+    "execution_mode": "READ_ONLY_RECOMMENDATION_ONLY",
+    "diagnosis_summary": "The container experienced a liveness probe failure causing it to exit unexpectedly and enter a CrashLoopBackOff state.",
+    "remediation": {
+      "summary": "Investigate and adjust the container liveness probe configuration and application startup health to prevent premature termination and CrashLoopBackOff.",
+      "recommended_actions": [
+        "Inspect the container logs and application metrics to determine why the liveness probe failed.",
+        "Review the current liveness probe threshold settings, such as initialDelaySeconds, periodSeconds, and failureThreshold.",
+        "Check if the application is deadlocked or failing to respond on the liveness endpoint during startup or runtime.",
+        "Update the Kubernetes deployment manifest with more appropriate liveness probe timeouts if the application requires more time to process requests.",
+        "Manually restart or roll back the deployment if necessary after applying the corrected configuration."
+      ],
+      "priority": "immediate",
+      "estimated_effort": "medium"
+    },
+    "risk_and_impact": {
+      "risks": [
+        {
+          "risk_description": "Increasing probe thresholds or timeouts may mask underlying deadlocks or performance degradations.",
+          "severity": "medium",
+          "mitigation_hint": "Monitor application performance metrics and error rates closely after modifying thresholds to ensure the application is truly healthy."
+        },
+        {
+          "risk_description": "Rolling back or restarting the deployment without fixing the root cause may cause recurring failures.",
+          "severity": "high",
+          "mitigation_hint": "Verify application health and inspect logs thoroughly before deploying configuration changes."
+        }
+      ],
+      "affected_services": [
+        "unknown"
+      ],
+      "downstream_dependencies": [],
+      "user_impact_summary": "End users and business workflows relying on the affected containerized service experience complete disruption due to the container repeatedly exiting and entering a CrashLoopBackOff state."
+    },
+    "validation_and_rollback": {
+      "validation_steps": [
+        "Run kubectl get pods to verify that the affected pods are in the Running state and no longer exhibiting CrashLoopBackOff.",
+        "Inspect kubectl describe pod output to confirm that recent liveness probes are succeeding without timeouts or failures.",
+        "Check application logs to ensure normal startup sequence and absence of unexpected container exits."
+      ],
+      "success_criteria": "All affected pods maintain a Running and Ready status for at least 15 consecutive minutes with zero liveness probe failures or container restarts.",
+      "rollback_steps": [
+        "Revert the Kubernetes deployment manifest to the previous configuration version using kubectl rollout undo deployment/<deployment-name> or by restoring the previous YAML file.",
+        "Apply the previous configuration version using kubectl apply -f.",
+        "Monitor the rollout status using kubectl rollout status deployment/<deployment-name> to ensure the stable state is restored."
+      ],
+      "rollback_triggers": "If the container continues to experience CrashLoopBackOff within 5 minutes of applying the new configuration, or if error rates and failed probes increase compared to the baseline."
+    },
+    "reviewer_notes": null
+  },
+  "source": "langgraph-level2",
+  "decision": "pending",
+  "decision_note": "",
+  "decision_history": [],
+  "updated_at": "2026-12-28T14:41:03.754340+00:00"
+}

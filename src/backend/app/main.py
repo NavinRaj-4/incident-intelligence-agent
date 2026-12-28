@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.models.schemas import AIConfigUpdate
-from app.routes import incident, reports, upload
+from app.routes import incident, recommendations, reports, upload
 from app.services.ai_service import check_ai_agent_health, get_ai_config, update_ai_config
 from app.services.database import db_manager
 
@@ -57,6 +57,7 @@ app.add_middleware(
 app.include_router(incident.router, prefix=settings.API_PREFIX)
 app.include_router(upload.router, prefix=settings.API_PREFIX)
 app.include_router(reports.router, prefix=settings.API_PREFIX)
+app.include_router(recommendations.router, prefix=settings.API_PREFIX)
 
 
 @app.get("/")

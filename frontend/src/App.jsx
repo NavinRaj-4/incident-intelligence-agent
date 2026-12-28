@@ -6,6 +6,7 @@ import { AppProvider, useApp } from './context/AppContext';
 import Dashboard from './pages/Dashboard';
 import Investigation from './pages/Investigation';
 import InvestigationResults from './pages/InvestigationResults';
+import Recommendations from './pages/Recommendations';
 import ReportIncident from './pages/ReportIncident';
 import Reports from './pages/Reports';
 import Settings from './pages/Settings';
@@ -27,6 +28,8 @@ function AppShell() {
             <Route path="/investigate/:id" element={<Investigation />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/reports/:id" element={<InvestigationResults />} />
+            <Route path="/recommendations" element={<Recommendations />} />
+            <Route path="/recommendations/:id" element={<Recommendations />} />
             <Route path="/settings" element={<Settings />} />
             {/* Legacy path redirects */}
             <Route path="/new-incident" element={<Navigate to="/new-investigation" replace />} />

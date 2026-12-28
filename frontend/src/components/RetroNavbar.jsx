@@ -7,6 +7,7 @@ const ROUTE_TITLES = {
   '/': 'Dashboard',
   '/new-investigation': 'New Investigation',
   '/reports': 'Reports',
+  '/recommendations': 'Recommendations',
   '/settings': 'Settings',
 };
 
@@ -35,7 +36,9 @@ export default function RetroNavbar() {
       ? 'Investigation'
       : pathname.startsWith('/reports/')
         ? 'Investigation Report'
-        : 'AI Incident Intelligence');
+        : pathname.startsWith('/recommendations/')
+          ? 'Recommendations'
+          : 'AI Incident Intelligence');
 
   return (
     <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b-[2.5px] border-[#111111] bg-white px-4 py-3.5 sm:px-8 no-print">

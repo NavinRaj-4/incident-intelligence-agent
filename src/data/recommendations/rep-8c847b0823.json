@@ -1,0 +1,90 @@
+{
+  "report_id": "rep-8c847b0823",
+  "incident_id": "inc-eeca285b38",
+  "recommendations": [
+    {
+      "id": "REC-01",
+      "title": "Fix the severe time synchronization failure on the affected node by manually forcing NTP time correction, restarting the affected pod, and stabilizing the Kafka consumer group.",
+      "description": "Priority: Immediate | Estimated Effort: Low",
+      "steps": [
+        "SSH into the affected node (ip-10-42-8-19) and manually force NTP synchronization using chronyd (e.g., chronyc -a makestep).",
+        "Verify that the system clock matches the correct pool.ntp.org stratum 1 time source.",
+        "Restart the affected pod (checkout-worker-7d9f) to clear out failed mTLS states, expired certificate caching, and invalid JWT verifications.",
+        "Monitor the Kafka consumer group 'settlement-processors' to ensure the rebalance storm subsides and lag begins to clear.",
+        "Inspect the order-orchestrator logs to confirm duplicate idempotency key conflicts cease once normal batch processing resumes."
+      ],
+      "risk_level": "Immediate",
+      "estimated_impact": "Effort: Low"
+    }
+  ],
+  "approval_package": {
+    "incident_id": "INC-20261228-145155",
+    "approval_status": "PENDING_HUMAN_APPROVAL",
+    "execution_mode": "READ_ONLY_RECOMMENDATION_ONLY",
+    "diagnosis_summary": "A severe time synchronization failure caused the local system clock to jump hours ahead, triggering mTLS certificate expirations, JWT validation failures, gRPC health check drops, a Kafka consumer rebalance storm, and settlement lag in the order orchestrator.",
+    "remediation": {
+      "summary": "Fix the severe time synchronization failure on the affected node by manually forcing NTP time correction, restarting the affected pod, and stabilizing the Kafka consumer group.",
+      "recommended_actions": [
+        "SSH into the affected node (ip-10-42-8-19) and manually force NTP synchronization using chronyd (e.g., chronyc -a makestep).",
+        "Verify that the system clock matches the correct pool.ntp.org stratum 1 time source.",
+        "Restart the affected pod (checkout-worker-7d9f) to clear out failed mTLS states, expired certificate caching, and invalid JWT verifications.",
+        "Monitor the Kafka consumer group 'settlement-processors' to ensure the rebalance storm subsides and lag begins to clear.",
+        "Inspect the order-orchestrator logs to confirm duplicate idempotency key conflicts cease once normal batch processing resumes."
+      ],
+      "priority": "immediate",
+      "estimated_effort": "low"
+    },
+    "risk_and_impact": {
+      "risks": [
+        {
+          "risk_description": "Forcing a manual time step (makestep) on a running node can cause sudden time jumps backward or forward, potentially disrupting active TCP connections, database transactions, or cache TTLs.",
+          "severity": "medium",
+          "mitigation_hint": "Drain the node of critical traffic before executing the time correction or ensure the time drift is corrected in small increments if possible, though a direct makestep is required when the slew limit is exceeded."
+        },
+        {
+          "risk_description": "Restarting the checkout-worker pod during an active Kafka consumer rebalance storm may temporarily exacerbate partition reassignments or cause brief duplicate processing if offsets were uncommitted.",
+          "severity": "low",
+          "mitigation_hint": "Monitor consumer lag metrics closely during the pod restart and ensure idempotency keys are strictly enforced in the order-orchestrator."
+        }
+      ],
+      "affected_services": [
+        "chrony-ntp-daemon",
+        "envoy-sidecar",
+        "auth-verifier",
+        "payment-ledger",
+        "kafka-consumer",
+        "order-orchestrator",
+        "checkout-worker-7d9f"
+      ],
+      "downstream_dependencies": [
+        "settlement-processors",
+        "upstream payment-ledger",
+        "pool.ntp.org stratum 1 source"
+      ],
+      "user_impact_summary": "End users experience checkout failures, dropped gRPC transactions, and severe settlement lag for orders due to system clock drift causing widespread authentication, certificate validation, and queue processing errors."
+    },
+    "validation_and_rollback": {
+      "validation_steps": [
+        "Run chronyc tracking and chronyc sources to confirm the local system clock on node ip-10-42-8-19 is fully synchronized with the NTP pool and system offset is zero.",
+        "Inspect envoy-sidecar and auth-verifier logs to ensure mTLS handshakes and JWT token nbf/exp validations are succeeding without certificate or time expiration errors.",
+        "Verify gRPC health checks on payment-ledger show pod checkout-worker-7d9f as healthy and incoming request rates have returned to normal levels.",
+        "Check Kafka consumer group 'settlement-processors' metrics to confirm rebalance storms have ceased and consumer lag is steadily decreasing.",
+        "Monitor order-orchestrator logs to ensure settlement lag is dropping below threshold and duplicate idempotency key conflicts are no longer occurring."
+      ],
+      "success_criteria": "System clock offset on node ip-10-42-8-19 is completely resolved, all mTLS/JWT authentications pass successfully, pod checkout-worker-7d9f is healthy, Kafka consumer lag is draining normally, and order-orchestrator settlement processing is stable without idempotency errors.",
+      "rollback_steps": [
+        "Isolate and taint node ip-10-42-8-19 to prevent any new scheduling if NTP synchronization repeatedly fails or drifts again.",
+        "Drain the node safely to migrate remaining healthy workloads to unaffected nodes in the cluster.",
+        "Terminatively restart or recreate the affected pod and underlying node instance via cloud provider or Kubernetes cluster autoscaler if configuration corruption is suspected.",
+        "Roll back any temporary manual configuration changes applied to chronyd and restore default NTP daemon configuration files."
+      ],
+      "rollback_triggers": "Trigger rollback if forcing NTP synchronization causes continuous kernel panics, persistent time drift within 5 minutes of correction, or if mTLS/JWT errors escalate across adjacent nodes indicating a broader cluster-wide certificate trust issue."
+    },
+    "reviewer_notes": null
+  },
+  "source": "langgraph-level2",
+  "decision": "pending",
+  "decision_note": "",
+  "decision_history": [],
+  "updated_at": "2026-12-28T14:52:22.395141+00:00"
+}

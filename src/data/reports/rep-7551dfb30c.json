@@ -1,0 +1,126 @@
+{
+  "id": "rep-7551dfb30c",
+  "incident_id": "inc-99bef98827",
+  "incident_code": "INC-2026-0008",
+  "incident_title": "new.json",
+  "service": "Auto-Detected",
+  "environment": "Production",
+  "status": "Critical",
+  "classification": "Infrastructure",
+  "severity": "Critical",
+  "root_cause": "A severe system clock offset caused local time to jump significantly ahead of the NTP source, triggering cascade failures across mTLS validation, JWT verification, gRPC connectivity, Kafka consumer rebalancing, and order settlement processing.",
+  "confidence": 100.0,
+  "evidence": [
+    {
+      "id": "EV-01",
+      "source": "chrony-ntp-daemon",
+      "timestamp": "2026-12-28T14:20:01Z",
+      "snippet": "[2026-12-28T14:20:01Z] [chrony-ntp-daemon] [WARNING] System clock offset detected on node ip-10-42-8-19: local clock is +10842.3s ahead of pool.ntp.org stratum 1 source; slew limit exceeded, stepping paused",
+      "relevance": "HIGH"
+    },
+    {
+      "id": "EV-02",
+      "source": "envoy-sidecar",
+      "timestamp": "2026-12-28T14:20:04Z",
+      "snippet": "[2026-12-28T14:20:04Z] [envoy-sidecar] [ERROR] mTLS handshake failed with upstream payment-ledger: x509: certificate has expired or is not yet valid: current time 2026-12-28T17:20:46Z is after 2026-12-28T16:00:00Z (cert_serial=4A:9F:12:0B, secret=[REDACTED])",
+      "relevance": "HIGH"
+    },
+    {
+      "id": "EV-03",
+      "source": "auth-verifier",
+      "timestamp": "2026-12-28T14:20:06Z",
+      "snippet": "[2026-12-28T14:20:06Z] [auth-verifier] [ERROR] JWT validation rejected for service account svc-checkout: token nbf/exp check failed (Authorization: Bearer [REDACTED])",
+      "relevance": "HIGH"
+    },
+    {
+      "id": "EV-04",
+      "source": "payment-ledger",
+      "timestamp": "2026-12-28T14:20:09Z",
+      "snippet": "[2026-12-28T14:20:09Z] [payment-ledger] [WARNING] Incoming gRPC requests dropped to 0 from node ip-10-42-8-19; peer health check marking pod checkout-worker-7d9f as UNHEALTHY",
+      "relevance": "HIGH"
+    },
+    {
+      "id": "EV-05",
+      "source": "kafka-consumer",
+      "timestamp": "2026-12-28T14:20:13Z",
+      "snippet": "[2026-12-28T14:20:13Z] [kafka-consumer] [ERROR] Consumer group 'settlement-processors' triggered rebalance storm: member checkout-worker-7d9f exceeded max.poll.interval.ms (300000ms) while retrying auth",
+      "relevance": "HIGH"
+    },
+    {
+      "id": "EV-06",
+      "source": "order-orchestrator",
+      "timestamp": "2026-12-28T14:20:18Z",
+      "snippet": "[2026-12-28T14:20:18Z] [order-orchestrator] [CRITICAL] Settlement lag crossed 42,000 messages; duplicate idempotency key conflict detected on retry batch #99124 (notify oncall: [REDACTED_EMAIL])",
+      "relevance": "HIGH"
+    }
+  ],
+  "timeline": [
+    {
+      "time": "2026-12-28T14:20:01Z",
+      "phase": "chrony-ntp-daemon",
+      "event": "Detected a system clock offset of +10842.3s ahead of the NTP pool source.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-28T14:20:04Z",
+      "phase": "envoy-sidecar",
+      "event": "mTLS handshake failed due to certificate expiration validation errors caused by time drift.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-28T14:20:06Z",
+      "phase": "auth-verifier",
+      "event": "JWT validation rejected service account tokens due to failed nbf/exp checks.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-28T14:20:09Z",
+      "phase": "payment-ledger",
+      "event": "Incoming gRPC requests dropped to zero and checkout pod marked unhealthy.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-28T14:20:13Z",
+      "phase": "kafka-consumer",
+      "event": "Triggered a consumer group rebalance storm due to poll interval timeouts while retrying authentication.",
+      "level": "CRITICAL"
+    },
+    {
+      "time": "2026-12-28T14:20:18Z",
+      "phase": "order-orchestrator",
+      "event": "Settlement lag exceeded 42,000 messages and duplicate idempotency key conflicts occurred.",
+      "level": "CRITICAL"
+    }
+  ],
+  "causal_chain": [
+    "A massive system clock offset occurred where the local clock jumped significantly ahead of the NTP pool source.",
+    "The clock drift caused mTLS certificate validation failures due to expiration time mismatches.",
+    "JWT token validation failed for service accounts because the expiration and not-before checks failed against the incorrect system time.",
+    "Upstream payment-ledger dropped incoming gRPC requests and marked the checkout node as unhealthy.",
+    "Kafka consumer group experienced a rebalance storm as checkout worker exceeded the polling interval while retrying authentication.",
+    "Order orchestrator suffered a critical settlement lag with duplicate idempotency key conflicts on retry batches."
+  ],
+  "dependency_graph": null,
+  "report_text": "INCIDENT REPORT :: INC-20261228-143853\n================================================\nTitle           : new.json\nService         : Auto-Detected (Production)\nReal Incident   : YES\nClassification  : Infrastructure\nSeverity        : CRITICAL\nConfidence      : 100.0%\nLog File        : 20261228_143728_72ff41_new.json\nAgent Source    : src/agent/graph.py::run_incident_agent\n\nROOT CAUSE\n----------\nA severe system clock offset caused local time to jump significantly ahead of the NTP source, triggering cascade failures across mTLS validation, JWT verification, gRPC connectivity, Kafka consumer rebalancing, and order settlement processing.\n\nCONFIDENCE JUSTIFICATION\n------------------------\nThe investigation directly captures chronological log evidence starting from the initial NTP clock drift event to subsequent security handshake failures, dropped gRPC traffic, Kafka rebalances, and order processing lags, perfectly mapping out a complete causal chain.",
+  "recommendations": [
+    {
+      "id": "REC-01",
+      "title": "Fix the severe system clock offset by manually synchronizing time via NTP, restarting affected services, and clearing stuck Kafka consumer groups.",
+      "description": "Priority: Immediate | Estimated Effort: Low",
+      "steps": [
+        "Log into the affected node (ip-10-42-8-19) and force an immediate NTP time synchronization using chronyc -a makestep.",
+        "Verify that the system clock is synchronized correctly by checking the output of timedatectl status.",
+        "Restart the Envoy sidecar and application containers on the affected node to re-establish valid mTLS and JWT authentication sessions.",
+        "Monitor the payment-ledger and auth-verifier service logs to confirm that gRPC connectivity and token validations are recovering.",
+        "Check the Kafka consumer group 'settlement-processors' to ensure the rebalance storm has subsided and workers are consuming messages normally.",
+        "Inspect the order-orchestrator queue lag and review duplicate idempotency key conflicts for batch #99124 and subsequent retry batches."
+      ],
+      "risk_level": "Immediate",
+      "estimated_impact": "Effort: Low"
+    }
+  ],
+  "ai_source": "langgraph-local",
+  "ai_endpoint": "src/agent/graph.py::run_incident_agent",
+  "file_name": "rep-7551dfb30c.json",
+  "created_at": "2026-12-28T14:39:29.498254+00:00"
+}

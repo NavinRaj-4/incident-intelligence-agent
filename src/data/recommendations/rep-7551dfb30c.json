@@ -1,0 +1,92 @@
+{
+  "report_id": "rep-7551dfb30c",
+  "incident_id": "inc-99bef98827",
+  "recommendations": [
+    {
+      "id": "REC-01",
+      "title": "Fix the severe system clock offset by manually synchronizing time via NTP, restarting affected services, and clearing stuck Kafka consumer groups.",
+      "description": "Priority: Immediate | Estimated Effort: Low",
+      "steps": [
+        "Log into the affected node (ip-10-42-8-19) and force an immediate NTP time synchronization using chronyc -a makestep.",
+        "Verify that the system clock is synchronized correctly by checking the output of timedatectl status.",
+        "Restart the Envoy sidecar and application containers on the affected node to re-establish valid mTLS and JWT authentication sessions.",
+        "Monitor the payment-ledger and auth-verifier service logs to confirm that gRPC connectivity and token validations are recovering.",
+        "Check the Kafka consumer group 'settlement-processors' to ensure the rebalance storm has subsided and workers are consuming messages normally.",
+        "Inspect the order-orchestrator queue lag and review duplicate idempotency key conflicts for batch #99124 and subsequent retry batches."
+      ],
+      "risk_level": "Immediate",
+      "estimated_impact": "Effort: Low"
+    }
+  ],
+  "approval_package": {
+    "incident_id": "INC-20261228-143853",
+    "approval_status": "PENDING_HUMAN_APPROVAL",
+    "execution_mode": "READ_ONLY_RECOMMENDATION_ONLY",
+    "diagnosis_summary": "A severe system clock offset caused local time to jump significantly ahead of the NTP source, triggering cascade failures across mTLS validation, JWT verification, gRPC connectivity, Kafka consumer rebalancing, and order settlement processing.",
+    "remediation": {
+      "summary": "Fix the severe system clock offset by manually synchronizing time via NTP, restarting affected services, and clearing stuck Kafka consumer groups.",
+      "recommended_actions": [
+        "Log into the affected node (ip-10-42-8-19) and force an immediate NTP time synchronization using chronyc -a makestep.",
+        "Verify that the system clock is synchronized correctly by checking the output of timedatectl status.",
+        "Restart the Envoy sidecar and application containers on the affected node to re-establish valid mTLS and JWT authentication sessions.",
+        "Monitor the payment-ledger and auth-verifier service logs to confirm that gRPC connectivity and token validations are recovering.",
+        "Check the Kafka consumer group 'settlement-processors' to ensure the rebalance storm has subsided and workers are consuming messages normally.",
+        "Inspect the order-orchestrator queue lag and review duplicate idempotency key conflicts for batch #99124 and subsequent retry batches."
+      ],
+      "priority": "immediate",
+      "estimated_effort": "low"
+    },
+    "risk_and_impact": {
+      "risks": [
+        {
+          "risk_description": "Forcing an immediate time step using chronyc -a makestep can cause sudden time jumps backwards or forwards, potentially disrupting other time-sensitive processes or database transactions running concurrently on the node.",
+          "severity": "medium",
+          "mitigation_hint": "Ensure that applications on the node are designed to handle minor time adjustments or temporarily quiesce critical stateful processes before executing the step command."
+        },
+        {
+          "risk_description": "Clearing or restarting Kafka consumer groups and worker nodes during a high settlement lag can result in duplicate message processing if idempotency keys are not strictly enforced.",
+          "severity": "high",
+          "mitigation_hint": "Carefully monitor the order-orchestrator logs for idempotency key conflicts and pause downstream write operations until the message queue stabilizes."
+        }
+      ],
+      "affected_services": [
+        "chrony-ntp-daemon",
+        "envoy-sidecar",
+        "auth-verifier",
+        "payment-ledger",
+        "kafka-consumer",
+        "order-orchestrator"
+      ],
+      "downstream_dependencies": [
+        "checkout-worker-7d9f",
+        "settlement-processors",
+        "payment-ledger gRPC upstream services",
+        "order settlement processing workflows"
+      ],
+      "user_impact_summary": "End users and business workflows experienced failures during the checkout and order settlement processes. Due to system time drift, authentication tokens and mTLS certificates were rejected, causing payment requests to be dropped, worker nodes to be marked unhealthy, and a massive consumer lag with duplicate transaction retries to accumulate."
+    },
+    "validation_and_rollback": {
+      "validation_steps": [
+        "Execute 'timedatectl status' and 'chronyc tracking' on node ip-10-42-8-19 to confirm zero clock offset relative to the NTP source.",
+        "Inspect Envoy sidecar logs to verify successful mTLS handshakes with the upstream payment-ledger without certificate expiration errors.",
+        "Check auth-verifier logs to ensure service account JWT tokens are validating correctly without nbf/exp failures.",
+        "Monitor Kafka consumer group 'settlement-processors' lag metrics to ensure consumer offset progression has resumed and the rebalance storm has ended.",
+        "Review order-orchestrator logs to confirm settlement lag is decreasing below the threshold and no new idempotency key conflicts are occurring."
+      ],
+      "success_criteria": "System clock offset is fully resolved across all nodes, gRPC and authentication traffic are flowing normally, Kafka consumer groups are stable with decreasing lag, and order processing has resumed without idempotency errors.",
+      "rollback_steps": [
+        "If time synchronization fails or causes critical node instability, isolate the affected node from the load balancer and traffic routing.",
+        "Revert any manual NTP configuration overrides and restart the chrony service to fall back to default pool configurations.",
+        "If container restarts fail to restore connectivity, drain and terminate the unhealthy worker pods to allow Kubernetes to recreate them cleanly in a healthy state.",
+        "Pause Kafka consumer consumption temporarily if duplicate message processing spirals out of control during rollback."
+      ],
+      "rollback_triggers": "Trigger a rollback or node isolation if forcing the time step causes kernel panics, persistent database corruption risks, or if downstream payment-ledger error rates continue to rise 5 minutes after executing the remediation."
+    },
+    "reviewer_notes": null
+  },
+  "source": "langgraph-level2",
+  "decision": "pending",
+  "decision_note": "",
+  "decision_history": [],
+  "updated_at": "2026-12-28T14:39:29.500266+00:00"
+}

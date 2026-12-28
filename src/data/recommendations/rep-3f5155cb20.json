@@ -1,0 +1,91 @@
+{
+  "report_id": "rep-3f5155cb20",
+  "incident_id": "inc-eeca285b38",
+  "recommendations": [
+    {
+      "id": "REC-01",
+      "title": "Fix the severe system clock offset on node ip-10-42-8-19 by forcefully syncing the time with the NTP server and restarting affected pods to clear authentication and Kafka consumer lag.",
+      "description": "Priority: Immediate | Estimated Effort: Low",
+      "steps": [
+        "Log into node ip-10-42-8-19 and check the current status of the chrony or ntpd service.",
+        "Force an immediate time synchronization step using 'chronyc -a makestep' or equivalent command to correct the +10842.3s clock offset.",
+        "Verify that the system clock is synchronized correctly by checking 'chronyc tracking' or 'ntpq -p'.",
+        "Restart the affected Kubernetes pods (including checkout-worker-7d9f) to reset Envoy sidecars, re-establish valid mTLS handshakes, and refresh JWT authentication tokens.",
+        "Monitor the Kafka consumer group 'settlement-processors' to ensure the rebalance storm subsides and lag begins to drain."
+      ],
+      "risk_level": "Immediate",
+      "estimated_impact": "Effort: Low"
+    }
+  ],
+  "approval_package": {
+    "incident_id": "INC-20261228-145558",
+    "approval_status": "PENDING_HUMAN_APPROVAL",
+    "execution_mode": "READ_ONLY_RECOMMENDATION_ONLY",
+    "diagnosis_summary": "A severe system clock offset exceeding NTP slew limits caused cascading authentication failures, mTLS handshake errors, JWT rejections, and severe order processing settlement lag.",
+    "remediation": {
+      "summary": "Fix the severe system clock offset on node ip-10-42-8-19 by forcefully syncing the time with the NTP server and restarting affected pods to clear authentication and Kafka consumer lag.",
+      "recommended_actions": [
+        "Log into node ip-10-42-8-19 and check the current status of the chrony or ntpd service.",
+        "Force an immediate time synchronization step using 'chronyc -a makestep' or equivalent command to correct the +10842.3s clock offset.",
+        "Verify that the system clock is synchronized correctly by checking 'chronyc tracking' or 'ntpq -p'.",
+        "Restart the affected Kubernetes pods (including checkout-worker-7d9f) to reset Envoy sidecars, re-establish valid mTLS handshakes, and refresh JWT authentication tokens.",
+        "Monitor the Kafka consumer group 'settlement-processors' to ensure the rebalance storm subsides and lag begins to drain."
+      ],
+      "priority": "immediate",
+      "estimated_effort": "low"
+    },
+    "risk_and_impact": {
+      "risks": [
+        {
+          "risk_description": "Forcefully stepping the system clock forward or backward by over 3 hours (+10842.3s) can cause unexpected behavior in applications relying on monotonic time or active database transactions.",
+          "severity": "medium",
+          "mitigation_hint": "Ensure that database connections and caches on the node are drained or temporarily isolated before stepping the clock, or verify that applications handle sudden time jumps gracefully."
+        },
+        {
+          "risk_description": "Restarting pods while Kafka consumer lag is extremely high (over 42,000 messages) and a rebalance storm is active can exacerbate partition reassignment thrashing.",
+          "severity": "high",
+          "mitigation_hint": "Pause consumer groups or scale down consumers temporarily before restarting the pods to allow a clean group rebalance once the time is corrected."
+        }
+      ],
+      "affected_services": [
+        "chrony-ntp-daemon",
+        "envoy-sidecar",
+        "auth-verifier",
+        "payment-ledger",
+        "kafka-consumer",
+        "order-orchestrator",
+        "checkout-worker-7d9f"
+      ],
+      "downstream_dependencies": [
+        "settlement-processors",
+        "svc-checkout",
+        "order processing pipelines"
+      ],
+      "user_impact_summary": "End users experience critical failures in order processing and checkout workflows due to cascading authentication rejections, mTLS handshake errors, and significant order settlement lag exceeding 42,000 messages."
+    },
+    "validation_and_rollback": {
+      "validation_steps": [
+        "Run 'chronyc tracking' or 'ntpq -p' on node ip-10-42-8-19 to confirm the system clock offset is zero and synchronized with the NTP source.",
+        "Check Envoy sidecar logs on the restarted pods to verify that mTLS handshakes with the payment-ledger are completing successfully without certificate expiration errors.",
+        "Inspect auth-verifier logs to ensure service account tokens (svc-checkout) are passing nbf/exp checks.",
+        "Monitor Kafka consumer group 'settlement-processors' lag metrics using Prometheus or Kafka manager to verify that the lag is steadily decreasing from 42,000 messages.",
+        "Verify order-orchestrator logs to confirm that duplicate idempotency key conflicts have ceased and incoming gRPC request rates have returned to normal."
+      ],
+      "success_criteria": "The node system clock offset is fully synchronized, mTLS and JWT authentications are succeeding across all affected services, Kafka consumer lag is actively draining below critical thresholds, and order processing workflows are fully recovered.",
+      "rollback_steps": [
+        "If time synchronization causes severe application corruption, isolate node ip-10-42-8-19 from the cluster using 'kubectl drain ip-10-42-8-19 --ignore-daemonsets --delete-emptydir-data'.",
+        "Restore the previous NTP configuration or restart the chrony service in its default configuration state.",
+        "Scale down the checkout-worker deployment to zero to halt processing while investigating persistent state anomalies.",
+        "Manually review and clear any stuck or poisoned messages in the Kafka topic partition associated with duplicate idempotency key conflicts if necessary.",
+        "Uncordon the node or provision a fresh replacement node once the underlying host environment is verified."
+      ],
+      "rollback_triggers": "Trigger a rollback if forced time synchronization causes unrecoverable database transaction errors, if Kafka consumer lag continues to increase past 50,000 messages after 10 minutes, or if mTLS/JWT authentication failures persist on the node."
+    },
+    "reviewer_notes": null
+  },
+  "source": "langgraph-level2",
+  "decision": "pending",
+  "decision_note": "",
+  "decision_history": [],
+  "updated_at": "2026-12-28T14:56:29.729702+00:00"
+}

@@ -3,6 +3,7 @@ import {
   FilePlus2,
   FileText,
   LayoutDashboard,
+  Lightbulb,
   Settings,
   Sparkles,
   X,
@@ -13,6 +14,7 @@ const MENU_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, exact: true, activeBg: 'bg-[#FFE66D]' },
   { to: '/new-investigation', label: 'New Investigation', icon: FilePlus2, activeBg: 'bg-[#FF6B6B]' },
   { to: '/reports', label: 'Reports', icon: FileText, activeBg: 'bg-[#A78BFA]' },
+  { to: '/recommendations', label: 'Recommendations', icon: Lightbulb, activeBg: 'bg-[#FF9F68]' },
   { to: '/settings', label: 'Settings', icon: Settings, activeBg: 'bg-[#4ECDC4]' },
 ];
 
@@ -69,9 +71,9 @@ export default function RetroSidebar() {
       </nav>
 
       {/* Playful footer pill */}
-      <div className="border-t-[2.5px] border-[#111111] bg-[#FFF8EE] px-4 py-3">
-        <div className="rounded-full border-2 border-[#111111] bg-[#4ECDC4] px-3 py-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-[#111111] shadow-brutal-sm">
-          Detect → Investigate → Diagnose
+      <div className="border-t-[2.5px] border-[#111111] bg-[#FFF8EE] px-3.5 py-3">
+        <div className="rounded-xl border-2 border-[#111111] bg-[#4ECDC4] px-2.5 py-2 text-center text-[10px] font-bold uppercase leading-snug tracking-wider text-[#111111] shadow-brutal-sm">
+          Detect → Investigate → Diagnose → Remediate → Approve
         </div>
       </div>
     </div>
