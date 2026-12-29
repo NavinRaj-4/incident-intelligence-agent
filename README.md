@@ -1,24 +1,34 @@
 # AI Incident Intelligence Platform
 
-A full-stack, read-only **AI Incident Intelligence Platform** featuring a bold **Neo Brutalism** web interface, a file-backed **FastAPI** backend, and a local **LangGraph + Gemini** multi-agent pipeline (`Detect → Investigate → Diagnose`).
+A full-stack, read-only **AI Incident Intelligence Platform** combining a bold, full-screen **Neo Brutalism** web interface, a file-backed **FastAPI** backend, and a **Level 1 + Level 2 LangGraph + Google Gemini** multi-agent pipeline:
 
-Built for rapid hackathon evaluation: upload or paste raw logs, watch the 4-stage investigation run live, and receive a grounded root-cause report with verbatim evidence, causal chain, confidence score, and JSON/PDF exports.
+> **Detect → Investigate → Diagnose → Remediate → Approve**
 
-> **100% Dynamic Data:** Zero hardcoded incidents, counters, or reports. Every metric and view is read directly from `src/data/`.
+Upload or paste raw system logs (`.csv`, `.json`, `.jsonl`, `.log`, `.txt`), watch the investigation run live, and get a grounded root-cause report **plus** a human-in-the-loop **Approval Package** containing remediation steps, risk & impact analysis, validation & rollback plans, and one-click **JSON / PDF** exports.
+
+> **100% Dynamic Data:** Zero hardcoded incidents, counters, or reports. Every metric, report, and decision is read directly from `src/data/`.
 
 ---
 
-## Workflow
+## Features
 
-```
-Step 1: Report Incident  →  Step 2: Investigation  →  Step 3: Diagnosis  →  Step 4: Report
-```
+### Level 1 — Detection, Investigation & Diagnosis
+- **False-Alarm Short-Circuit** — Stops immediately after `detect_node` if logs contain only routine `INFO` noise, saving API calls.
+- **Verbatim Evidence & Causal Chain** — Extracts exact masked log lines, timestamps, source services, and an ordered step-by-step causal chain.
+- **Grounded Confidence Score** — Assigns a `0.0–1.0` score (displayed as `0–100%`) with an explicit justification.
 
-1. **Dashboard** — Displays live counts (`Total Investigations`, `Pending`, `Completed`, `Critical`), the 5 most recent investigations, and a **+ Start New Investigation** CTA.
-2. **New Investigation** — Upload a `.csv`, `.json`, `.log`, or `.txt` file **or** paste raw logs directly.
-3. **Investigation Progress** — Tracks `Uploading Logs → Reading Logs → Waiting for AI Analysis → Generating Report`, then redirects automatically to the generated report.
-4. **Investigation Report** — Shows Incident Information, Severity, Root Cause, Confidence Score, Supporting Evidence (verbatim log lines), Investigation Timeline, Causal Chain, Summary, **Download JSON**, and **Download PDF**.
-5. **Reports Archive** — Searchable history table backed directly by `src/data/reports/*.json`.
+### Level 2 — Remediation, Risk & Human Approval
+- **Remediation Recommendations** — Proposes safe, manual, step-by-step remediation actions with priority and estimated effort.
+- **Risk & Impact Analysis** — Identifies potential downsides with mitigations, affected services, downstream dependencies, and end-user impact summary.
+- **Validation & Rollback Plan** — Provides read-only verification steps, measurable success criteria, rollback steps, and rollback triggers.
+- **Human-in-the-Loop Approval** — Enforces `READ_ONLY_RECOMMENDATION_ONLY` mode with `PENDING_HUMAN_APPROVAL` status. Engineers review solutions and click **Approve**, **Reject**, or **More Investigation** with optional notes and full decision history.
+- **On-Demand Generation** — Older Level 1 reports can generate Level 2 recommendations directly from the **Recommendations** page (`POST /api/recommendations/{report_id}/generate`).
+
+### Reliability, Security & UX
+- **Multi-Model Gemini Fallback** — Automatically fails over on transient `503` / `429` / timeout errors across verified active models (`gemini-3.5-flash-lite → gemini-3.1-flash-lite → gemini-3.5-flash`), remembering the healthy model for remaining nodes.
+- **Robust Multi-Format Log Loader** — Parses `.csv` (including messy CSVs), `.json` (including nested JSON wrappers), `.jsonl`/`.ndjson`, `.log`, and `.txt` files with header alias mapping, UTF-8/`latin-1` fallback, and chronological sorting.
+- **Secret Redaction & Prompt-Injection Safety** — Masks passwords, API keys, tokens, `Bearer` headers, and email addresses before sending any log line to Gemini. All logs are treated strictly as untrusted data.
+- **Full-Screen Neo Brutalism UI** — Warm cream dot-grid canvas (`#FFF8EE`), bold `#111111` borders, hard offset shadows, **Space Grotesk** + **JetBrains Mono** typography, live **IST (`Asia/Kolkata`)** clock & timestamps, and clean PDF exports for both **Incident Reports** and **Recommendations & Solutions**.
 
 ---
 
@@ -26,38 +36,30 @@ Step 1: Report Incident  →  Step 2: Investigation  →  Step 3: Diagnosis  →
 
 ```mermaid
 flowchart LR
-    UI["React 19 Frontend (Neo Brutalism UI)"] -->|"HTTP / REST"| API["FastAPI Backend (src/backend)"]
-    API <-->|"Read / Write"| DATA["src/data/ (incidents.json, uploaded_logs/, reports/)"]
-    API -->|"run_incident_agent(log_file_path)"| GRAPH["LangGraph Agent (src/agent/graph.py)"]
-    GRAPH --> DETECT["1. detect_node"]
-    DETECT -->|"real incident"| INV["2. investigate_node"]
-    DETECT -->|"false alarm / noise"| END["Early Exit Summary"]
-    INV --> DIAG["3. diagnose_node"]
-    DIAG --> API
+    UI["React 19 Frontend (Neo Brutalism UI)"] -->|"REST API"| API["FastAPI Backend (src/backend)"]
+    API <-->|"Read / Write"| DATA["src/data/ (incidents.json, uploaded_logs/, reports/, recommendations/)"]
+    API -->|"run_incident_agent(log_file_path)"| G["LangGraph Workflow (src/agent/graph.py)"]
+    G --> D["1. detect_node"]
+    D -->|"false alarm"| STOP["Early Exit Summary"]
+    D -->|"real incident"| I["2. investigate_node"]
+    I --> DG["3. diagnose_node"]
+    DG --> R["4. remediate_node"]
+    R --> RI["5. risk_impact_node"]
+    RI --> VR["6. validation_rollback_node"]
+    VR --> AP["7. approval_package_node"]
+    AP --> API
 ```
-
----
-
-## Key Features
-
-- **Local LangGraph Multi-Agent Pipeline** — Runs `detect_node → investigate_node → diagnose_node` via `src/agent/graph.py::run_incident_agent()` using Google Gemini (`gemini-3.5-flash-lite`) with structured JSON outputs.
-- **False-Alarm Short-Circuit** — Stops immediately after Detection if logs contain only routine noise, avoiding unnecessary LLM calls.
-- **Multi-Format Log Support** — Accepts **`.csv`**, **`.json`**, **`.log`**, and **`.txt`** files (plus pasted raw text), with UTF-8 / `latin-1` fallback and chronological sorting.
-- **Automatic Secret Masking** — Redacts passwords, API keys, tokens, `Bearer` headers, and email addresses before sending any log text to the LLM.
-- **Read-Only Guardrails** — Treats all log lines strictly as untrusted data and performs detection/diagnosis only (no shell commands or remediation mutations).
-- **Neo Brutalism UI** — Warm cream dot-grid canvas (`#FFF8EE`), bold `#111111` borders, hard offset shadows, **Space Grotesk** + **JetBrains Mono** typography, pill toggle switches, chunky progress bars, and live **IST (`Asia/Kolkata`)** clock & timestamps.
-- **Export Ready** — One-click **Download JSON** and **Download PDF** (`jsPDF`) on every report.
 
 ---
 
 ## Tech Stack
 
 | Layer | Technologies |
-|-------|-------------|
+|-------|--------------|
 | **Frontend** | React 19, Vite 6, Tailwind CSS 3, React Router 7, Axios, Lucide Icons, jsPDF |
 | **Backend** | Python 3.10+, FastAPI, Uvicorn, Pydantic v2, pydantic-settings, python-dotenv |
-| **AI Agent** | LangGraph, `langchain-google-genai`, Google Gemini (`gemini-3.5-flash-lite`), Pandas |
-| **Storage** | File-backed atomic JSON store in `src/data/` (no external database required) |
+| **AI Agent** | LangGraph, `langchain-google-genai`, Google Gemini (`gemini-3.5-flash-lite` + automatic fallback), Pandas |
+| **Storage** | File-backed atomic JSON store in `src/data/` (no database server required) |
 
 ---
 
@@ -65,146 +67,177 @@ flowchart LR
 
 ```text
 incident-intelligence-agent/
-├── data/
-│   └── db_failure.csv                # Sample CSV log for CLI testing
-├── frontend/                         # React 19 + Vite + Tailwind (Neo Brutalism UI)
+├── data/                             # Sample log files for testing
+│   ├── api_latency.csv
+│   ├── db_failure.csv
+│   ├── false_alarm.csv
+│   ├── pipeline_failure.csv
+│   ├── new.json
+│   └── new.log
+├── frontend/                         # React 19 + Vite + Tailwind (Full-Screen Neo Brutalism UI)
 │   ├── src/
-│   │   ├── components/               # Sidebar, Navbar, Stepper, Cards, ProgressBar, CausalChainView
+│   │   ├── components/               # Sidebar, Navbar (IST clock), Stepper, Cards, ProgressBar, CausalChainView
 │   │   ├── context/AppContext.jsx    # UI preferences, toasts, active workflow step
-│   │   ├── pages/                    # Dashboard, ReportIncident, Investigation, InvestigationResults, Reports, Settings
-│   │   ├── services/api.js           # Axios client (120s timeout for multi-node Gemini calls)
-│   │   └── utils/                    # IST formatters, JSON/PDF exporters, constants
+│   │   ├── pages/                    # Dashboard, ReportIncident, Investigation, InvestigationResults, Recommendations, Reports, Settings
+│   │   ├── services/api.js           # Axios client (180s timeout for multi-node Gemini calls)
+│   │   └── utils/                    # IST formatters, JSON & PDF exporters (Report + Solutions PDF)
 │   ├── .env.example
 │   └── package.json
 ├── src/
-│   ├── agent/                        # Local LangGraph Read-Only Incident Agent
+│   ├── agent/                        # Level 1 + Level 2 Read-Only LangGraph Agent
 │   │   ├── graph.py                  # StateGraph + run_incident_agent() entrypoint
-│   │   ├── nodes.py                  # detect_node, investigate_node, diagnose_node
-│   │   ├── schemas.py                # DetectionResult, InvestigationResult, IncidentReport
+│   │   ├── nodes.py                  # 7 nodes + multi-model 503 fallback helper
+│   │   ├── schemas.py                # Level 1 & Level 2 Pydantic schemas
 │   │   ├── state.py                  # AgentState TypedDict
-│   │   └── tools.py                  # Secret masking + .csv/.json/.log/.txt parsers
+│   │   └── tools.py                  # Secret masking + CSV/JSON/JSONL/LOG/TXT parsers
 │   ├── backend/                      # FastAPI REST API
 │   │   ├── app/
 │   │   │   ├── main.py               # App entrypoint, CORS, /health, /status, /dashboard/stats, /config
 │   │   │   ├── config.py             # Paths pointing to src/data/
-│   │   │   ├── models/schemas.py     # Request/response Pydantic models
-│   │   │   ├── routes/               # incident.py, upload.py, reports.py
+│   │   │   ├── models/schemas.py     # Request/response Pydantic schemas
+│   │   │   ├── routes/               # incident.py, upload.py, reports.py, recommendations.py
 │   │   │   └── services/             # ai_service.py (LangGraph adapter), database.py (FileDataStore)
 │   │   ├── .env.example
 │   │   └── requirements.txt
-│   └── data/                         # Runtime persistence (created automatically)
-│       ├── incidents.json            # Incident metadata registry
-│       ├── uploaded_logs/            # Uploaded & pasted raw log files
-│       └── reports/                  # One JSON file per generated investigation report
-├── .env                              # Root env containing GEMINI_API_KEY (create locally)
+│   └── data/                         # Runtime persistence (gitignored)
+│       ├── incidents.json
+│       ├── uploaded_logs/
+│       ├── reports/
+│       └── recommendations/
+├── .env                              # Root env containing GEMINI_API_KEY (create locally, never commit!)
+├── .gitignore
 ├── test_agent.py                     # Standalone CLI test for run_incident_agent()
 └── README.md
 ```
 
 ---
 
-## Setup & Running Locally
+## How to Run Locally
 
-### 1. Configure Environment Variables
+### Prerequisites
+- **Python 3.10+**
+- **Node.js 18+** (with `npm`)
+- A **Google Gemini API Key**
 
-Create **`D:\incident-intelligence-agent\.env`** (at the repository root, next to `test_agent.py`):
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/NavinRaj-4/incident-intelligence-agent.git
+cd incident-intelligence-agent
+```
+
+### 2. Create `.env` at the Project Root
+
+Create a file named **`.env`** in the root folder (right next to `README.md` and `test_agent.py`):
 
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
+
+# Optional overrides
+# GEMINI_MODEL=gemini-3.5-flash-lite
+# GEMINI_FALLBACK_MODELS=gemini-3.1-flash-lite,gemini-3.5-flash
 ```
 
-> `src/backend/app/services/ai_service.py` explicitly loads `<repo_root>/.env` via `load_dotenv(REPO_ROOT / ".env")`, so `GEMINI_API_KEY` is picked up regardless of which directory Uvicorn is started from.
+> **Important:** Never commit `.env` or any real credential files (e.g. `client_secret.json`) to GitHub. `.gitignore` already excludes `.env` files.
 
-Frontend `.env` (already configured by default):
+### 3. Install Python Dependencies (Backend + Agent)
 
-```env
-# frontend/.env
-VITE_API_BASE_URL=http://localhost:8000/api
-```
-
-### 2. Install Dependencies
-
-```powershell
-# Python backend + LangGraph agent dependencies
-pip install -r src\backend\requirements.txt
+```bash
+pip install -r src/backend/requirements.txt
 pip install langgraph langchain-google-genai pandas
+```
 
-# Frontend dependencies
+### 4. Install Frontend Dependencies
+
+```bash
 cd frontend
 npm install
 cd ..
 ```
 
-### 3. Start Backend & Frontend
+*(No `frontend/.env` is required — `frontend/src/services/api.js` defaults to `http://localhost:8000/api`. To override it, copy `frontend/.env.example` to `frontend/.env`.)*
 
-Open two terminals in the project root:
+### 5. Start the Backend & Frontend (Two Terminals)
 
-```powershell
-# Terminal 1 — FastAPI Backend (http://127.0.0.1:8000)
+**Terminal 1 — FastAPI Backend:**
+
+```bash
+# Windows (PowerShell)
 python -m uvicorn app.main:app --app-dir src\backend --host 127.0.0.1 --port 8000
 
-# Terminal 2 — Vite Frontend (http://127.0.0.1:5173)
+# macOS / Linux
+python3 -m uvicorn app.main:app --app-dir src/backend --host 127.0.0.1 --port 8000
+```
+
+**Terminal 2 — Vite React Frontend:**
+
+```bash
+# Windows (PowerShell)
+npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173
+
+# macOS / Linux
 npm --prefix frontend run dev -- --host 127.0.0.1 --port 5173
 ```
 
-- **App UI:** http://127.0.0.1:5173/
-- **API Docs (Swagger UI):** http://127.0.0.1:8000/docs
+### 6. Open in Browser
 
-### 4. Standalone Agent Test (Optional)
+- **Web App:** http://127.0.0.1:5173/
+- **Backend API:** http://127.0.0.1:8000
+- **Interactive API Docs (Swagger UI):** http://127.0.0.1:8000/docs
 
-Run the LangGraph pipeline directly without starting FastAPI or React:
+### 7. Optional: Test the LangGraph Agent via CLI
 
-```powershell
+```bash
 python test_agent.py
 ```
 
 ---
 
-## REST API Endpoints
+## Application Workflow
+
+1. **Dashboard (`/`)** — View live counts (`Total Investigations`, `Pending`, `Completed`, `Critical`), the 5 most recent investigations, and click **+ Start New Investigation**.
+2. **New Investigation (`/new-investigation`)** — Upload a `.csv`, `.json`, `.log`, or `.txt` file (or paste raw logs) and click **Start Investigation**.
+3. **Investigation Progress (`/investigate/:id`)** — Tracks `Uploading Logs → Reading Logs → Waiting for AI Analysis → Generating Report`, then redirects automatically to the report.
+4. **Investigation Report (`/reports/:id`)** — View classification, severity, root cause, confidence score, verbatim evidence, timeline, causal chain, and summary. Export as **JSON** or **PDF**, or jump straight to **Recommendations**.
+5. **Recommendations & Approval (`/recommendations/:id`)** — Review proposed remediation steps, risk & impact analysis, validation plan, and rollback plan. Click **Approve**, **Reject**, or **More Investigation** with an optional note, and export the **Solutions PDF**.
+6. **Reports Archive (`/reports`)** — Searchable history of all generated reports.
+
+---
+
+## REST API Reference
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
 | `GET` | `/api/health` | Basic uptime check |
-| `GET` | `/api/status` | Server, `src/data/` file counts, and local LangGraph agent readiness |
-| `GET` | `/api/dashboard/stats` | Dynamic counters (`total_incidents`, `pending`, `investigated`, `critical`) and recent incidents |
-| `POST` | `/api/upload-log` | Validate & save `.csv`, `.json`, `.log`, or `.txt` file into `src/data/uploaded_logs/` (max 10 MB) |
+| `GET` | `/api/status` | Server, `src/data/` counts, and local LangGraph agent status |
+| `GET` | `/api/dashboard/stats` | Dynamic counters and recent incidents |
+| `POST` | `/api/upload-log` | Validate & save `.csv`, `.json`, `.log`, or `.txt` file (max 10 MB) |
 | `GET` | `/api/uploaded-logs` | List stored log files in `src/data/uploaded_logs/` |
-| `POST` | `/api/incidents` | Create incident record in `src/data/incidents.json` (saves pasted logs to disk too) |
-| `GET` | `/api/incidents` | List incidents with optional filters (`status`, `service`, `priority`, `search`) |
-| `GET` | `/api/incidents/{id}` | Fetch incident metadata and log content |
+| `POST` | `/api/incidents` | Create incident entry in `src/data/incidents.json` |
+| `GET` | `/api/incidents` | List incidents (`status`, `service`, `priority`, `search` filters) |
+| `GET` | `/api/incidents/{id}` | Fetch incident metadata and raw logs |
 | `PATCH` | `/api/incidents/{id}/status` | Update incident status |
 | `DELETE` | `/api/incidents/{id}` | Delete incident and its stored log file |
-| `POST` | `/api/investigate/{id}` | Run `run_incident_agent()` on the stored log file and save report JSON to `src/data/reports/` |
-| `GET` | `/api/reports` | List all `.json` reports from `src/data/reports/` |
-| `GET` | `/api/reports/{id}` | Retrieve a specific report by report ID, filename, or linked incident ID |
-| `DELETE` | `/api/reports/{id}` | Delete report JSON file from `src/data/reports/` and reset linked incident to `Pending` |
-| `GET/POST` | `/api/config` | Read or update runtime config metadata |
-
----
-
-## Report Output Format
-
-`run_incident_agent(log_file_path)` returns a structured dictionary normalized into `ReportResponse` and saved as `src/data/reports/<report_id>.json`:
-
-- `classification` — Failure domain (e.g., `Database`, `Api`, `Data Pipeline`, `Infrastructure`, or `False Alarm (...)`)
-- `severity` — `Low`, `Medium`, `High`, or `Critical`
-- `root_cause` — Earliest upstream failure backed by direct verbatim logs (or `"Insufficient evidence"`)
-- `confidence` — Percentage score (`0.0–100.0`, scaled from the agent's `0.0–1.0` rubric)
-- `evidence` — Verbatim log snippets with timestamps and source services
-- `timeline` — Chronological event sequence reconstructed from logs
-- `causal_chain` — Ordered steps from root cause to observed symptom
-- `report_text` — Human-readable summary including confidence justification and detection reason
-- `ai_source` — `"langgraph-local"`
+| `POST` | `/api/investigate/{id}` | Run full Level 1 + Level 2 LangGraph agent and save report + approval package |
+| `GET` | `/api/reports` | List all reports from `src/data/reports/` |
+| `GET` | `/api/reports/{id}` | Retrieve a single report |
+| `DELETE` | `/api/reports/{id}` | Delete a report JSON file |
+| `GET` | `/api/recommendations` | List all reports paired with recommendations & decision state |
+| `GET` | `/api/recommendations/{report_id}` | Get error context, recommendations, approval package, and decision history |
+| `POST` | `/api/recommendations/{report_id}` | Save recommendations directly via API |
+| `POST` | `/api/recommendations/{report_id}/generate` | Run Level 2 nodes on demand for an existing report |
+| `POST` | `/api/recommendations/{report_id}/decision` | Record `accepted`, `rejected`, or `more_investigation` decision + optional note |
+| `GET/POST` | `/api/config` | View or update runtime config metadata |
 
 ---
 
 ## Troubleshooting
 
-- **Investigation fails on timeout:** `investigateIncident()` in `frontend/src/services/api.js` uses a `120000ms` (2 min) timeout to accommodate 3 sequential Gemini calls plus retries on temporary `503` responses.
-- **Missing API key error:** Confirm `GEMINI_API_KEY` is set in **`D:\incident-intelligence-agent\.env`** (not only `src/backend/.env`) and restart Uvicorn.
-- **Unsupported file type:** Supported formats are `.csv`, `.json`, `.log`, and `.txt` (up to `10 MB`).
-- **Build frontend for production:**
-  ```powershell
+- **`503 UNAVAILABLE` from Gemini:** `src/agent/nodes.py` automatically falls back across `gemini-3.5-flash-lite → gemini-3.1-flash-lite → gemini-3.5-flash`. Restart Uvicorn after updating `.env` or code.
+- **Missing API key error:** Confirm `GEMINI_API_KEY` is in **`<repo_root>/.env`** (not only `src/backend/.env`).
+- **Upload fails immediately:** Confirm FastAPI is running on `http://127.0.0.1:8000`.
+- **Production frontend build:**
+  ```bash
   npm --prefix frontend run build
   ```
 
@@ -212,4 +245,4 @@ python test_agent.py
 
 ## License
 
-Built for the IIT Madras Hackathon. Internal / educational use.
+Built for the IIT Madras Hackathon. Educational and internal demonstration use.
